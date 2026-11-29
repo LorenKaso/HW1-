@@ -1,0 +1,22 @@
+rules:
+  - id: handlebars-triple-stash-targeted
+    languages: [generic]
+    severity: ERROR
+    metadata: {confidence: MEDIUM, likelihood: MEDIUM, category: security, cwe: "CWE-79", maps-to: "L7,L8,L12"}
+    message: Unescaped Handlebars triple-stash in a user-data template (L7 title, L12 text, L8 wysiwyg).
+    paths:
+      include:
+        - "**/admin/template-manager/edit.tpl"
+        - "**/fields/text/detail.tpl"
+        - "**/fields/wysiwyg/detail.tpl"
+    patterns:
+      - pattern-regex: '\{\{\{[^}]+\}\}\}'
+  - id: handlebars-triple-stash-audit
+    languages: [generic]
+    severity: INFO
+    metadata: {confidence: LOW, likelihood: LOW, category: security, cwe: "CWE-79", note: "broad audit - most benign"}
+    message: Handlebars triple-stash outputs unescaped HTML (audit).
+    paths:
+      include: ["*.tpl"]
+    patterns:
+      - pattern-regex: '\{\{\{[^}]+\}\}\}'

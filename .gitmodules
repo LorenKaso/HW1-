@@ -1,0 +1,3 @@
+[submodule "espocrm"]
+	path = espocrm
+	url = https://github.com/espocrm/espocrm.git

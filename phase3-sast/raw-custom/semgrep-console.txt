@@ -1,0 +1,37 @@
+bash phase3-sast/run_semgrep_custom.sh
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 8238 files tracked by git with 7 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin   Rules                                                                   
+ ─────────────────────────────        ────────────────                                                                  
+  php               4    3089          Custom       7                                                                   
+  js                1    1054                                                                                           
+  <multilang>       2     604                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 499 (499 blocking)
+ • Rules run: 7
+ • Targets scanned: 4143
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Matching --exclude patterns: 1
+   ◦ Files larger than  files 1.0 MB: 1
+   ◦ Files matching .semgrepignore patterns: 6
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 7 rules on 4143 files: 499 findings.
+
+📢 Too many findings? Try Semgrep Pro for more powerful queries and less noise.
+   See https://sg.run/false-positives.
+543831 phase3-sast/raw-custom/semgrep-custom.json
+262811 phase3-sast/raw-custom/semgrep-custom.sarif
+149553 phase3-sast/raw-custom/semgrep-custom.txt
+956195 total

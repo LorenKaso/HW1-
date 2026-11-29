@@ -1,0 +1,47 @@
+rules:
+  - id: espo-request-to-shell
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    metadata: {confidence: HIGH, likelihood: MEDIUM, category: security, cwe: "CWE-78", maps-to: L1}
+    message: User-controlled EspoCRM Request value reaches an OS-command sink (L1).
+    pattern-sources:
+      - pattern: $R->getQueryParam(...)
+      - pattern: $R->getQueryParams(...)
+      - pattern: $R->getParsedBody(...)
+      - pattern: $R->getRouteParam(...)
+      - pattern: $R->getHeader(...)
+    pattern-sinks:
+      - pattern: shell_exec(...)
+      - pattern: exec(...)
+      - pattern: system(...)
+      - pattern: proc_open(...)
+      - pattern: passthru(...)
+      - pattern: popen(...)
+  - id: php-dangerous-exec-nonliteral
+    languages: [php]
+    severity: ERROR
+    metadata: {confidence: MEDIUM, likelihood: MEDIUM, category: security, cwe: "CWE-78", maps-to: L1}
+    message: OS-command execution with a non-literal argument (audit, catches L1 / Pusher).
+    patterns:
+      - pattern-either:
+          - pattern: shell_exec($X)
+          - pattern: exec($X)
+          - pattern: system($X)
+          - pattern: proc_open($X)
+          - pattern: passthru($X)
+          - pattern: popen($X)
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not-regex: ^(["']).*\1$
+  - id: lightncandy-compile-nonliteral
+    languages: [php]
+    severity: ERROR
+    metadata: {confidence: MEDIUM, likelihood: LOW, category: security, cwe: "CWE-94", maps-to: L5}
+    message: LightnCandy compiles a non-literal template = SSTI (L5).
+    patterns:
+      - pattern-either:
+          - pattern: LightnCandy::compile($X, ...)
+          - pattern: LightnCandy::compile($X)
+      - pattern-not: LightnCandy::compile("...", ...)

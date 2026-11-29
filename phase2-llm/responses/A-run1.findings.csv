@@ -1,0 +1,10 @@
+id,type,primary_file,source,sink,llm_confidence,llm_assessment,verification_status,verification_notes
+F1,OS command injection,application/Espo/Core/WebSocket/Pusher.php:243-273,WAMP topic ID (authenticated WebSocket client),shell_exec($checkCommand) line 123,code-supported candidate,Potentially valid,pending,
+F2,SQL injection,application/Espo/ORM/QueryComposer/BaseQueryComposer.php:1311-1320,Where-item attribute (complex expression),getFunctionArgumentPart raw '#' alias,suspicious pattern,Requires further investigation,pending,
+F3,SQL / ORM-expression injection,application/Espo/ORM/QueryComposer/BaseQueryComposer.php:2871-2894,Where-item value,convertComplexExpression after {value} substitution,suspicious pattern,Requires further investigation,pending,
+F4,SQL injection (full-text),application/Espo/Core/Select/Text/FullTextSearch/DefaultDataComposer.php:86-111,q / textFilter params,MATCH ... AGAINST,suspicious pattern,Likely false positive,pending,
+F5,Server-side template injection,application/Espo/Core/Htmlizer/Htmlizer.php:100-125,EmailTemplate subject/body,LightnCandy::compile + prepare,suspicious pattern,Requires further investigation,pending,
+F6,DOM XSS / HTML injection,client/res/templates/admin/template-manager/edit.tpl:2,URL fragment name=,{{{title}}},suspicious pattern,Requires further investigation,pending,
+F7,Stored XSS (weak sanitiser),client/src/view-helper.js:787-818,Stored HTML field values,{{{value}}} / document.write / .html(),suspicious pattern,Requires further investigation,pending,
+F8,Reflected XSS,application/Espo/Modules/Crm/EntryPoints/Unsubscribe.php:61-107,"emailAddress, hash, id query params",JSON in inline <script>,unlikely,Likely false positive,pending,
+F9,Stored HTML injection in email,application/Espo/Tools/EmailTemplate/Processor.php:275-287,Record field values,HTML email body via str_replace,suspicious pattern,Requires further investigation,pending,

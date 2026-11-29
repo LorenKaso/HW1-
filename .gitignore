@@ -1,0 +1,9 @@
+# OWASP ZAP session files (very large, machine-specific)
+Untitled Session.session*
+*.session.data
+*.session.lck
+*.session.tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db

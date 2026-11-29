@@ -1,0 +1,15 @@
+rules:
+  - id: js-dom-xss-sink
+    languages: [js, ts]
+    severity: WARNING
+    metadata: {confidence: LOW, likelihood: MEDIUM, category: security, cwe: "CWE-79", maps-to: "L8,L11,L12", note: "audit - many FP; triage known sink files"}
+    message: Non-literal HTML into the DOM (innerHTML/.html/document.write) (L8, L11, L12).
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.html($X)
+          - pattern: document.write($X)
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
+      - pattern-not: $EL.html("...")
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: document.write("...")

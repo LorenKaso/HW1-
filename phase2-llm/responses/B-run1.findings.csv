@@ -1,0 +1,13 @@
+id,type,primary_file,source,sink,llm_confidence,llm_assessment,matches_A,verification_status,verification_notes
+CMDI-1,OS command injection,application/Espo/Core/WebSocket/Pusher.php:243-273,WAMP topic ID (authenticated WebSocket client),shell_exec($checkCommand) line 123,code-supported candidate,Potentially valid,F1,pending,
+SQLI-1,SQL injection (unquoted alias),application/Espo/ORM/QueryComposer/BaseQueryComposer.php:1302-1331,where[].attribute,WHERE clause text,suspicious pattern,Requires further investigation,F2,pending,
+SQLI-2,SQL injection (full-text round trip),application/Espo/Core/Select/Text/FullTextSearch/DefaultDataComposer.php:104-111,"textFilter, q",MATCH ... AGAINST,suspicious pattern,Requires further investigation,F4,pending,
+SQLI-3,SQL injection (custom where {value}),application/Espo/ORM/QueryComposer/BaseQueryComposer.php:2871-2893,where[].value (custom-where fields),WHERE (expression),suspicious pattern,Likely false positive,F3,pending,
+SSTI-1,Server-side template injection,application/Espo/Core/Htmlizer/Htmlizer.php:109-159,EmailTemplate body/subject,LightnCandy::compile / prepare,suspicious pattern,Requires further investigation,F5,pending,
+HTMLI-1,HTML injection (Htmlizer helpers),application/Espo/Core/Htmlizer/Htmlizer.php:607-646,Template hash arguments / entity data,LightnCandy SafeString output,suspicious pattern,Requires further investigation,(F5 side note),pending,
+HTMLI-2,HTML / placeholder injection in email,application/Espo/Tools/EmailTemplate/Processor.php:275-287,Entity field values,Email subject and body,suspicious pattern,Requires further investigation,F9,pending,
+XSS-1,Stored XSS (moderateSanitizeHtml),client/src/view-helper.js:787-881,WYSIWYG field HTML,{{{value}}} / document.write / .html(),code-supported candidate (sanitizer defect),Requires further investigation,F7,pending,
+XSS-2,DOM HTML injection (route options),client/res/templates/admin/template-manager/edit.tpl:2,location.hash name=,{{{title}}},code-supported candidate (HTML injection),Requires further investigation,F6,pending,
+XSS-3,Stored XSS (inbound email iframe),client/src/views/fields/wysiwyg.js:363-418,External email HTML body,iframe document.write,suspicious pattern,Likely false positive,(A judged safe),pending,
+XSS-4,Stored XSS (Note.post re-parse),client/src/views/stream/fields/post.js:47-110,"Note.post, Note.data.mentions",{{{htmlValue}}},unlikely,Likely false positive,(A judged safe),pending,
+XSS-5,Reflected XSS (unsubscribe inline script),application/Espo/Modules/Crm/EntryPoints/Unsubscribe.php:59-107,"id, emailAddress, hash",{{runScript}},unlikely,Likely false positive,F8,pending,

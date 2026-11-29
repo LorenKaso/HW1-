@@ -1,0 +1,6 @@
+response,cited,context_in_response,resolved_path,code_at_line,result
+A,detail.tpl:7,"F7: ""The output reaches {{{value}}} (detail.tpl:7)""",client/res/templates/fields/wysiwyg/detail.tpl:7,"<div class=""html-container"">{{{value}}}</div>",correct
+B,Applier.php:122-147,"SQLI-2: ""The expression is used in ORDER BY and WHERE (Applier.php:122-147)""",application/Espo/Core/Select/Text/Applier.php:122-147,"122: if (!$hasOrderBy || $orderType === self::FT_ORDER_RELEVANCE) { ... 147: return Expr::notEqual($expression, 0);",correct
+B,detail.tpl:7,"XSS-1: ""→ {{{value}}} (detail.tpl:7)""",client/res/templates/fields/wysiwyg/detail.tpl:7,"<div class=""html-container"">{{{value}}}</div>",correct
+B,detail.tpl:4,"XSS-1: ""The detail iframe is same-origin and has no sandbox attribute (detail.tpl:4)""",client/res/templates/fields/wysiwyg/detail.tpl:4,"<iframe frameborder=""0"" style=""..."" class=""hidden wysiwyg""></iframe>",correct
+B,Applier.php:147,"Judged safe (orderBy): ""Applier.php:147 compares $order !== Attribute::ID""",application/Espo/Core/Select/Order/Applier.php:147,if ($order !== Attribute::ID) {,correct

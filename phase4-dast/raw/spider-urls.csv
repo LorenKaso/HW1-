@@ -1,0 +1,209 @@
+Processed,Method,URI,Flags
+true,GET,http://localhost:8080,Seed
+true,GET,http://localhost:8080/robots.txt,Seed
+true,GET,http://localhost:8080/sitemap.xml,Seed
+true,GET,http://localhost:8080/,Seed
+true,GET,http://localhost:8080/api,Seed
+true,GET,http://localhost:8080/api/v1,Seed
+true,GET,http://localhost:8080/api/v1/,Seed
+true,GET,http://localhost:8080/api/v1/Account,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7/cases?primaryFilter=&maxSize=5&offset=0&orderBy=number&order=desc&attributeSelect=priority%2Cstatus%2Cnumber%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7/contacts?primaryFilter=&maxSize=5&offset=0&orderBy=name&order=asc&attributeSelect=emailAddressIsOptedOut%2CemailAddressIsInvalid%2CemailAddress%2CemailAddressData%2CaccountRole%2CsalutationName%2CfirstName%2ClastName%2CmiddleName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7/documents?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=createdAt%2CfileId%2CfileName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7/opportunities?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=amountCurrency%2Camount%2CcloseDate%2Cstage%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7/stream?filter=&maxSize=5&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a291bb9efeebd7/tasksPrimary?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=name%2CisOverdue%2CassignedUserId%2CassignedUserName%2CdateEnd%2CdateEndDate%2Cstatus,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d/cases?primaryFilter=&maxSize=5&offset=0&orderBy=number&order=desc&attributeSelect=priority%2Cstatus%2Cnumber%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d/contacts?primaryFilter=&maxSize=5&offset=0&orderBy=name&order=asc&attributeSelect=emailAddressIsOptedOut%2CemailAddressIsInvalid%2CemailAddress%2CemailAddressData%2CaccountRole%2CsalutationName%2CfirstName%2ClastName%2CmiddleName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d/documents?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=createdAt%2CfileId%2CfileName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d/opportunities?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=amountCurrency%2Camount%2CcloseDate%2Cstage%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d/stream?filter=&maxSize=5&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a296f97a2adb5d/tasksPrimary?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=name%2CisOverdue%2CassignedUserId%2CassignedUserName%2CdateEnd%2CdateEndDate%2Cstatus,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66/cases?primaryFilter=&maxSize=5&offset=0&orderBy=number&order=desc&attributeSelect=priority%2Cstatus%2Cnumber%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66/contacts?primaryFilter=&maxSize=5&offset=0&orderBy=name&order=asc&attributeSelect=emailAddressIsOptedOut%2CemailAddressIsInvalid%2CemailAddress%2CemailAddressData%2CaccountRole%2CsalutationName%2CfirstName%2ClastName%2CmiddleName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66/documents?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=createdAt%2CfileId%2CfileName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66/opportunities?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=amountCurrency%2Camount%2CcloseDate%2Cstage%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66/stream?filter=&maxSize=5&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Account/6b0a2981081161e66/tasksPrimary?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=name%2CisOverdue%2CassignedUserId%2CassignedUserName%2CdateEnd%2CdateEndDate%2Cstatus,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/bottomPanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/bottomPanelsEdit,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/defaultSidePanel,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/detail,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/filters,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/sidePanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/Account/layout/sidePanelsEdit,Seed
+true,GET,http://localhost:8080/api/v1/Account?maxSize=20&offset=0&orderBy=createdAt&order=desc&attributeSelect=billingAddressCountry%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Activities,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a291bb9efeebd7,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a291bb9efeebd7/activities?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a291bb9efeebd7/history?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a296f97a2adb5d,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a296f97a2adb5d/activities?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a296f97a2adb5d/history?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a2981081161e66,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a2981081161e66/activities?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Account/6b0a2981081161e66/history?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Contact,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Contact/6b0496bf8c13b3e87,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Contact/6b0496bf8c13b3e87/activities?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/Contact/6b0496bf8c13b3e87/history?entityType=&maxSize=5&offset=0&orderBy=dateStart&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Activities/upcoming?entityTypeList%5B%5D=Meeting&entityTypeList%5B%5D=Call&entityTypeList%5B%5D=Task&futureDays=3&maxSize=10&offset=0&orderBy=&order=,Seed
+true,GET,http://localhost:8080/api/v1/App,Seed
+true,GET,http://localhost:8080/api/v1/App/user,Seed
+true,GET,http://localhost:8080/api/v1/Case,Seed
+true,GET,http://localhost:8080/api/v1/Case/layout,Seed
+true,GET,http://localhost:8080/api/v1/Case/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/Contact,Seed
+true,GET,http://localhost:8080/api/v1/Contact/6b0496bf8c13b3e87,Seed
+true,GET,http://localhost:8080/api/v1/Contact/6b0496bf8c13b3e87/cases?primaryFilter=&maxSize=5&offset=0&orderBy=number&order=desc&attributeSelect=priority%2Cstatus%2Cnumber%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Contact/6b0496bf8c13b3e87/opportunities?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=amountCurrency%2Camount%2CcontactRole%2Cstage%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Contact/6b0496bf8c13b3e87/stream?filter=&maxSize=5&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Contact/6b0496bf8c13b3e87/targetLists?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=targetStatus%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Contact/6b0496bf8c13b3e87/tasks?primaryFilter=&maxSize=5&offset=0&orderBy=createdAt&order=desc&attributeSelect=name%2CisOverdue%2CassignedUserId%2CassignedUserName%2CdateEnd%2CdateEndDate%2Cstatus,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/bottomPanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/defaultSidePanel,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/detail,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/filters,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/listForAccount,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/Contact/layout/sidePanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/Contact?maxSize=20&offset=0&orderBy=createdAt&order=desc&attributeSelect=emailAddressIsOptedOut%2CemailAddressIsInvalid%2CemailAddress%2CemailAddressData%2CaccountId%2CaccountName%2CsalutationName%2CfirstName%2ClastName%2CmiddleName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Document,Seed
+true,GET,http://localhost:8080/api/v1/Document/layout,Seed
+true,GET,http://localhost:8080/api/v1/Document/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/I18n?default=,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/6b0abdef99384b068,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/6b0abdef99384b068/cases?primaryFilter=&maxSize=5&offset=0&orderBy=number&order=desc&attributeSelect=priority%2Cstatus%2Cnumber%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout/bottomPanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout/defaultSidePanel,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout/detail,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout/filters,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle/layout/sidePanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseArticle?maxSize=20&offset=0&orderBy=order&order=asc&whereGroup%5B0%5D%5Battribute%5D=categories&whereGroup%5B0%5D%5Btype%5D=isNotLinked&attributeSelect=createdAt%2Cstatus%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseCategory,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseCategory/action,Seed
+true,GET,http://localhost:8080/api/v1/KnowledgeBaseCategory/action/listTree?checkIfEmpty=true&maxSize=20&offset=0&orderBy=&order=,Seed
+true,GET,http://localhost:8080/api/v1/Lead,Seed
+true,GET,http://localhost:8080/api/v1/Lead/layout,Seed
+true,GET,http://localhost:8080/api/v1/Lead/layout/filters,Seed
+true,GET,http://localhost:8080/api/v1/Lead/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/Lead?maxSize=20&offset=0&orderBy=createdAt&order=desc&attributeSelect=createdAt%2CemailAddressIsOptedOut%2CemailAddressIsInvalid%2CemailAddress%2CemailAddressData%2Cstatus%2CsalutationName%2CfirstName%2ClastName%2CmiddleName%2Cname,Seed
+true,GET,http://localhost:8080/api/v1/Metadata,Seed
+true,GET,http://localhost:8080/api/v1/Notification,Seed
+true,GET,http://localhost:8080/api/v1/Notification/action,Seed
+true,GET,http://localhost:8080/api/v1/Notification/action/notReadCount,Seed
+true,GET,http://localhost:8080/api/v1/Opportunity,Seed
+true,GET,http://localhost:8080/api/v1/Opportunity/layout,Seed
+true,GET,http://localhost:8080/api/v1/Opportunity/layout/listForAccount,Seed
+true,GET,http://localhost:8080/api/v1/Opportunity/layout/listForContact,Seed
+true,GET,http://localhost:8080/api/v1/PopupNotification,Seed
+true,GET,http://localhost:8080/api/v1/PopupNotification/action,Seed
+true,GET,http://localhost:8080/api/v1/PopupNotification/action/grouped,Seed
+true,GET,http://localhost:8080/api/v1/Settings,Seed
+true,GET,http://localhost:8080/api/v1/Stream?after=2026-11-28%2011%3A37%3A24&reactionsAfter=2026-11-28%2013%3A00%3A24&reactionsCheckNoteIds=6b0abcf41cd250aa8&maxSize=&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/Stream?maxSize=10&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/TargetList,Seed
+true,GET,http://localhost:8080/api/v1/TargetList/layout,Seed
+true,GET,http://localhost:8080/api/v1/TargetList/layout/listForTarget,Seed
+true,GET,http://localhost:8080/api/v1/User,Seed
+true,GET,http://localhost:8080/api/v1/User/6b0ac12921a2d4a60,Seed
+true,GET,http://localhost:8080/api/v1/User/6b0ac12921a2d4a60/stream?filter=&maxSize=5&offset=0&orderBy=number&order=desc,Seed
+true,GET,http://localhost:8080/api/v1/User/layout,Seed
+true,GET,http://localhost:8080/api/v1/User/layout/bottomPanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/User/layout/detail,Seed
+true,GET,http://localhost:8080/api/v1/User/layout/filters,Seed
+true,GET,http://localhost:8080/api/v1/User/layout/listSmall,Seed
+true,GET,http://localhost:8080/api/v1/User/layout/sidePanelsDetail,Seed
+true,GET,http://localhost:8080/api/v1/User?userType=internal&maxSize=20&offset=0&orderBy=emailAddress&order=asc&attributeSelect=emailAddressIsOptedOut%2CemailAddressIsInvalid%2CemailAddress%2CemailAddressData%2CuserName%2CsalutationName%2CfirstName%2ClastName%2CmiddleName%2Cname,Seed
+true,GET,http://localhost:8080/client,Seed
+true,GET,http://localhost:8080/client/css,Seed
+true,GET,http://localhost:8080/client/css/espo,Seed
+true,GET,http://localhost:8080/client/css/espo/espo.css?r=1795462684,Seed
+true,GET,http://localhost:8080/client/fonts,Seed
+true,GET,http://localhost:8080/client/fonts/fa-regular-400.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/fa-solid-900.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/inter,Seed
+true,GET,http://localhost:8080/client/fonts/inter/Inter-Bold.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/inter/Inter-Medium.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/inter/Inter-MediumItalic.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/inter/Inter-Regular.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/inter/Inter-SemiBold.woff2,Seed
+true,GET,http://localhost:8080/client/fonts/summernote.woff2,Seed
+true,GET,http://localhost:8080/client/img,Seed
+true,GET,http://localhost:8080/client/lib,Seed
+true,GET,http://localhost:8080/client/lib/espo-crm.js?r=1795462682,Seed
+true,GET,http://localhost:8080/client/lib/espo-extra.js?r=1795462682,Seed
+true,GET,http://localhost:8080/client/lib/espo-main.js?r=1795462682,Seed
+true,GET,http://localhost:8080/client/lib/espo.js?r=1795462682,Seed
+true,GET,http://localhost:8080/client/lib/summernote.js?r=1795462682,Seed
+true,GET,http://localhost:8080/client/lib/templates.tpl?t=1795462682,Seed
+true,GET,http://localhost:8080/client/res,Seed
+true,GET,http://localhost:8080/client/res/templates,Seed
+true,GET,http://localhost:8080/api/,
+true,GET,http://localhost:8080/client/res/templates/site,Seed
+true,GET,http://localhost:8080/client/res/templates/site/footer.tpl?r=1795462682,Seed
+false,GET,https://www.espocrm.com/,Out of Context
+true,GET,http://localhost:8080/client/img/favicon.ico,
+true,GET,http://localhost:8080/client/img/favicon.svg,
+true,GET,http://localhost:8080/client/,
+true,GET,http://localhost:8080/client/css/,
+true,GET,http://localhost:8080/client/fonts/,
+true,GET,http://localhost:8080/client/css/espo/,
+true,GET,http://localhost:8080/client/fonts/inter/,
+false,GET,http://getbootstrap.com/,Out of Context
+false,GET,https://github.com/twbs/bootstrap/blob/master/LICENSE,Out of Context
+false,GET,https://github.com/h5bp/html5-boilerplate/blob/master/src/css/main.css,Out of Context
+false,GET,https://itsjavi.com/bootstrap-colorpicker/,Out of Context
+false,GET,http://www.apache.org/licenses/LICENSE-2.0.txt,Out of Context
+false,GET,https://fontawesome.com/,Out of Context
+false,GET,https://fontawesome.com/license/free,Out of Context
+true,GET,http://localhost:8080/client/lib/,
+true,GET,http://localhost:8080/client/img/,
+false,GET,https://summernote.org/,Out of Context
+true,GET,http://localhost:8080/client/res/templates/,
+true,GET,http://localhost:8080/client/res/,
+false,GET,https://drive.google.com/file/d/,Out of Context
+true,GET,http://localhost:8080/client/res/templates/site/,
+false,GET,https://instagram.com/p/,Out of Context
+false,GET,https://v.qq.com/txp/iframe/player.html?vid,Out of Context
+false,GET,https://www.facebook.com/plugins/video.php?href,Out of Context
+false,GET,http://summernote.org/,Out of Context
+false,GET,https://github.com/summernote/summernote,Out of Context
+false,GET,https://github.com/summernote/summernote/issues,Out of Context
+false,GET,https://maps.googleapis.com/maps/api/js?callback=mapapiloaded,Out of Context
+false,GET,http://www.inkscape.org/,Out of Context
+false,GET,http://www.inkscape.org/namespaces/inkscape,Out of Context
+false,GET,http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd,Out of Context
+false,GET,http://www.w3.org/2000/svg,Out of Context
+false,GET,http://ns.adobe.com/AdobeIllustrator/10.0/,Out of Context
+false,GET,https://jquery.com/,Out of Context
+false,GET,https://jquery.org/license,Out of Context
+false,GET,https://handlebarsjs.com/api-reference/runtime-options.html,Out of Context
+false,GET,http://momentjs.com/guides/,Out of Context
+false,GET,https://momentjs.com/timezone/docs/,Out of Context
+false,GET,http://momentjs.com/timezone/docs/,Out of Context
+false,GET,http://jonthornton.github.com/jquery-timepicker/,Out of Context
+false,GET,https://getbootstrap.com/,Out of Context
+false,GET,https://github.com/yuku-t/jquery-textcomplete,Out of Context
+false,GET,https://github.com/yuku-t/jquery-textcomplete/blob/master/LICENSE,Out of Context
+false,GET,https://github.com/uxsolutions/bootstrap-datepicker,Out of Context
+false,GET,http://www.apache.org/licenses/LICENSE-2.0,Out of Context
+false,GET,https://marked.js.org/,Out of Context
+false,GET,https://github.com/markedjs/marked.,Out of Context
+false,GET,http://www.w3.org/1998/Math/MathML,Out of Context
+false,GET,http://www.w3.org/1999/xhtml,Out of Context
+false,GET,http://jqueryui.com/,Out of Context
+false,GET,http://jquery.org/license,Out of Context
+false,GET,http://api.jqueryui.com/position/,Out of Context
+false,GET,https://gridstackjs.com/,Out of Context
+false,GET,https://github.com/gridstack/gridstack.js/tree/master/LICENSE,Out of Context

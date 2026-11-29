@@ -1,0 +1,52 @@
+cited,resolved_path,status,code_at_line
+Pusher.php:217-238,application/Espo/Core/WebSocket/Pusher.php,ok,private function getParamsFromTopicId(string $topicId): array
+BaseQueryComposer.php:1302-1331,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,"if (strpos($argument, '.')) {"
+Checker.php:116-120,application/Espo/Core/Select/Where/Checker.php,ok,if ($attribute && $forbidComplexExpressions) {
+DefaultDataComposer.php:104-111,application/Espo/Core/Select/Text/FullTextSearch/DefaultDataComposer.php,ok,$argumentList = array_merge(
+BaseQueryComposer.php:905-915,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,"if (in_array($function, ['MATCH_BOOLEAN', 'MATCH_NATURAL_LANGUAGE'])) {"
+BaseQueryComposer.php:2871-2893,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,"protected function applyValueToCustomWhereClause(array $whereClause, mixed $value): array"
+Processor.php:164-178,application/Espo/Tools/EmailTemplate/Processor.php,ok,if ($parent && !$this->config->get('emailTemplateHtmlizerDisabled')) {
+Htmlizer.php:109-159,application/Espo/Core/Htmlizer/Htmlizer.php,ok,$helpers = $this->getHelpers();
+Htmlizer.php:607-646,application/Espo/Core/Htmlizer/Htmlizer.php,ok,'imageTag' => function () {
+Processor.php:181-208,application/Espo/Tools/EmailTemplate/Processor.php,ok,foreach ($entityHash as $type => $entity) {
+view-helper.js:787-881,client/src/view-helper.js,ok,moderateSanitizeHtml(value) {
+wysiwyg.js:285-306,client/src/views/fields/wysiwyg.js,ok,sanitizeHtml(value) {
+router.js:453-477,client/src/router.js,ok,_parseOptionsParams: function (string) {
+admin.js:275-278,client/src/controllers/admin.js,ok,actionTemplateManager(options) {
+index.js:96-102,client/src/views/admin/template-manager/index.js,ok,this.selectedTemplate = this.options.name;
+edit.js:72-90,client/src/views/admin/template-manager/edit.js,ok,this.fullName = this.options.name;
+edit.tpl:2,client/res/templates/admin/template-manager/edit.tpl,ok,<h4>{{{title}}}</h4>
+language.js:96-131,client/src/language.js,ok,"get(scope, category, name) {"
+wysiwyg.js:363-418,client/src/views/fields/wysiwyg.js,ok,const $iframe = this.$el.find('iframe');
+body.js:156-229,client/src/views/email/fields/body.js,ok,getValueForIframe() {
+post.js:47-110,client/src/views/stream/fields/post.js,ok,getTransformedValue() {
+view-helper.js:702-730,client/src/view-helper.js,ok,"transformMarkdownText(text, options) {"
+text/detail.tpl:6,client/res/templates/fields/text/detail.tpl,ok,"<div class=""complex-text"">{{#unless displayRawText}}{{#if htmlValue}}{{{htmlValue}}}{{else}}{{complexText value}}{{/if}}{{else}}{{breaklines value}}{{/unless}}<"
+Unsubscribe.php:59-107,application/Espo/Modules/Crm/EntryPoints/Unsubscribe.php,ok,"public function run(Request $request, Response $response): void"
+ActionRenderer.php:79-98,application/Espo/Core/Utils/Client/ActionRenderer.php,ok,$encodedData = Json::encode($data);
+ClientManager.php:264-276,application/Espo/Core/Utils/ClientManager.php,ok,$html = $this->fileManager->getContents($htmlFilePath);
+main.html:29,html/main.html,ok,{{runScript}}
+SearchParamsFetcher.php:105,application/Espo/Core/Record/SearchParamsFetcher.php,ok,$params['where'] = $queryParams['whereGroup'] ?? $queryParams['where'] ?? null;
+Checker.php:101,application/Espo/Core/Select/Where/Checker.php,ok,"private function checkItem(Item $item, Params $params): void"
+SelectBuilder.php:217-224,application/Espo/Core/Select/SelectBuilder.php,ok,public function withStrictAccessControl(): self
+SearchParamsFetcher.php:151-152,application/Espo/Core/Record/SearchParamsFetcher.php,ok,if ($request->getQueryParam('textFilter')) {
+Service.php:157,application/Espo/Tools/GlobalSearch/Service.php,ok,->withTextFilter($filter);
+Applier.php:122-147,,ambiguous_name,
+wysiwyg.js:294,client/src/views/fields/wysiwyg.js,ok,value = this.getHelper().sanitizeHtml(value);
+detail.tpl:7,,ambiguous_name,
+ClientManager.php:106,application/Espo/Core/Utils/ClientManager.php,ok,"$string = ""script-src 'self' 'nonce-$this->nonce' 'unsafe-eval'"";"
+detail.tpl:4,,ambiguous_name,
+admin.js:276-278,client/src/controllers/admin.js,ok,const name = options.name || null;
+language.js:105-107,client/src/language.js,ok,if (scope === 'Global') {
+admin.js:36-42,client/src/controllers/admin.js,ok,checkAccessGlobal() {
+index.js:116,client/src/views/admin/template-manager/index.js,ok,"this.$el.find(`[data-name=""${name}""][data-action=""selectTemplate""]`)"
+body.js:190-228,client/src/views/email/fields/body.js,ok,const container = document.createElement('div');
+wysiwyg.js:415-418,client/src/views/fields/wysiwyg.js,ok,const documentHtml = `<head>${headHtml}</head><body>${bodyHtml}</body>`
+DefaultImporter.php:432-434,application/Espo/Core/Mail/Importer/DefaultImporter.php,ok,$namePart = ($fromAddressData->name ? ($fromAddressData->name . ' ') : '');
+Order/Applier.php:68-79,application/Espo/Core/Select/Order/Applier.php,ok,if (
+BaseQueryComposer.php:2211-2223,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,if (!is_null($order)) {
+Applier.php:147,,ambiguous_name,
+ItemGeneralConverter.php:1012,application/Espo/Core/Select/Where/ItemGeneralConverter.php,ok,$number = intval($value);
+Stream.php:170-202,application/Espo/Controllers/Stream.php,ok,if ($after) {
+SearchParamsFetcher.php:122-128,application/Espo/Core/Record/SearchParamsFetcher.php,ok,if ($params['maxSize'] !== null) {
+Service.php:167-168,application/Espo/Tools/GlobalSearch/Service.php,ok,"['VALUE:' . $entityType, 'entityType'],"

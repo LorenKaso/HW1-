@@ -1,0 +1,31 @@
+﻿services:
+  mariadb:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: espocrm
+      MARIADB_USER: espocrm
+      MARIADB_PASSWORD: espopass
+    volumes:
+      - db-data:/var/lib/mysql
+
+  espocrm:
+    image: espocrm/espocrm:9.0.0-apache
+    environment:
+      ESPOCRM_DATABASE_HOST: mariadb
+      ESPOCRM_DATABASE_NAME: espocrm
+      ESPOCRM_DATABASE_USER: espocrm
+      ESPOCRM_DATABASE_PASSWORD: espopass
+      ESPOCRM_ADMIN_USERNAME: admin
+      ESPOCRM_ADMIN_PASSWORD: Admin1234
+      ESPOCRM_SITE_URL: http://localhost:8080
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - mariadb
+    volumes:
+      - espo-data:/var/www/html
+
+volumes:
+  db-data:
+  espo-data:

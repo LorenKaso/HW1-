@@ -1,0 +1,19 @@
+cited,resolved_path,status,code_at_line
+Core/WebSocket/Pusher.php:217-237,application/Espo/Core/WebSocket/Pusher.php,ok,private function getParamsFromTopicId(string $topicId): array
+ORM/QueryComposer/BaseQueryComposer.php:1311-1320,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,$isAlias = false;
+BaseQueryComposer.php:2871-2894,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,"protected function applyValueToCustomWhereClause(array $whereClause, mixed $value): array"
+Select/Text/FullTextSearch/DefaultDataComposer.php:86-111,application/Espo/Core/Select/Text/FullTextSearch/DefaultDataComposer.php,ok,"$preparedFilter = $this->prepareFilter($filter, $params);"
+BaseQueryComposer.php:905-916,application/Espo/ORM/QueryComposer/BaseQueryComposer.php,ok,"if (in_array($function, ['MATCH_BOOLEAN', 'MATCH_NATURAL_LANGUAGE'])) {"
+Tools/EmailTemplate/Processor.php:159-179,application/Espo/Tools/EmailTemplate/Processor.php,ok,$subject = $template->getSubject() ?? '';
+Core/Htmlizer/Htmlizer.php:100-125,application/Espo/Core/Htmlizer/Htmlizer.php,ok,public function render(
+client/res/templates/admin/template-manager/edit.tpl:2,client/res/templates/admin/template-manager/edit.tpl,ok,<h4>{{{title}}}</h4>
+views/admin/template-manager/edit.js:72-89,client/src/views/admin/template-manager/edit.js,ok,this.fullName = this.options.name;
+client/src/view-helper.js:787-818,client/src/view-helper.js,ok,moderateSanitizeHtml(value) {
+views/fields/wysiwyg.js:285-316,client/src/views/fields/wysiwyg.js,ok,sanitizeHtml(value) {
+Modules/Crm/EntryPoints/Unsubscribe.php:61-107,application/Espo/Modules/Crm/EntryPoints/Unsubscribe.php,ok,$id = $request->getQueryParam('id') ?? null;
+Core/Utils/Client/ActionRenderer.php:79-91,application/Espo/Core/Utils/Client/ActionRenderer.php,ok,$encodedData = Json::encode($data);
+Core/Utils/ClientManager.php:264-276,application/Espo/Core/Utils/ClientManager.php,ok,$html = $this->fileManager->getContents($htmlFilePath);
+main.html:29,html/main.html,ok,{{runScript}}
+Tools/EmailTemplate/Processor.php:275-287,application/Espo/Tools/EmailTemplate/Processor.php,ok,"$value = $this->formatter->formatAttributeValue($entity, $attribute, !$isHtml);"
+edit.tpl:2,client/res/templates/admin/template-manager/edit.tpl,ok,<h4>{{{title}}}</h4>
+detail.tpl:7,,ambiguous_name,

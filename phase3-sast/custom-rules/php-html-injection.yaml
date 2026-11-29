@@ -1,0 +1,11 @@
+rules:
+  - id: php-email-html-injection
+    languages: [php]
+    severity: ERROR
+    metadata: {confidence: MEDIUM, likelihood: MEDIUM, category: security, cwe: "CWE-79", maps-to: "L6,L10"}
+    message: Stored content into email HTML without server-side sanitization (L6, L10).
+    patterns:
+      - pattern-either:
+          - pattern: Markdown::defaultTransform(...)
+          - pattern: nl2br($X)
+      - pattern-not: nl2br("...")

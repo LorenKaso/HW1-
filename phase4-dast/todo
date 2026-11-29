@@ -1,0 +1,11 @@
+
+## Phase 4 — DAST (נותרו)
+
+- [ ] `dast-config.md`: להוסיף שורה על http/https — "The app runs over HTTP on localhost:8080 (no TLS); the https://localhost:8080 node in the site tree was a stray browser entry with no alerts. The report and all alerts are on the HTTP site."
+- [ ] לוודא ש-`zap-report.html` נמצא ב-`phase4-dast/raw/` (ולא נשאר ב-`C:\Users\ASUS`).
+- [x] עמודת SAST ב-`comparison.md` יושרה ל-Phase 3 החדש (S1–S7, 8/12).
+- [x] `manual-tests.md` (6.3) מולא עם הקטגוריות + "Why No" + הבהרת scope.
+- [x] הוסר `compose.previous.yaml`; הוסף סעיף Active scanning ל-`dast-config.md`.
+
+## Phase 5 — code review (הבא)
+- [ ] להכריע את המועמדים שאף שיטה לא אישרה בריצה: L1 (OS command / WebSocket), L5
