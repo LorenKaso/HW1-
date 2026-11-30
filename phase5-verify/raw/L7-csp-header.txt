@@ -1,0 +1,4 @@
+# Live CSP of local EspoCRM 9.0.0 (http://localhost:8080/), captured 2026-11-30
+HTTP/1.1 200 OK
+Content-Security-Policy: script-src 'self' 'nonce-de7f1a4733c80cb4380566bdc345af26' 'unsafe-eval' https://maps.googleapis.com; frame-ancestors 'self'
+# Observed: script-src has no 'unsafe-inline' -> inline <script> and inline event handlers are blocked.

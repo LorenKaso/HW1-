@@ -1,0 +1,7 @@
+# Michelf Markdown in espocrm/espocrm:9.0.0-apache container (vendor/michelf/php-markdown/Michelf/Markdown.php), captured 2026-11-30
+69:	public $no_markup   = false;
+70:	public $no_entities = false;
+332:		if ($this->no_markup) {
+1607:		if ($this->no_entities) {
+1747:			'.( $this->no_markup ? '' : '
+# Observed: no_markup = false (line 69) => Markdown::defaultTransform() passes raw HTML through.

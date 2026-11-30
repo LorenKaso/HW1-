@@ -1,0 +1,9 @@
+L9 — json_encode slash-escaping in the container (the encoder behind Json::encode, Json.php:44-47; ActionRenderer.php:78-91 sink)
+Local test lab only. Captured 2026-11-30 (UTC). Container espocrm900-espocrm-1, EspoCRM 9.0.0 (commit edc39c2).
+Command:
+  docker exec espocrm900-espocrm-1 php -r "echo json_encode('</script>'), PHP_EOL; echo json_encode(['emailAddress'=>'\"></script><script>alert(1)</script>']), PHP_EOL; echo PHP_VERSION, PHP_EOL;"
+Output (verbatim):
+"<\/script>"
+{"emailAddress":"\"><\/script><script>alert(1)<\/script>"}
+8.3.16
+Result: '/' is escaped by default (Json::encode passes no JSON_UNESCAPED_SLASHES), so a reflected value cannot emit '</script>' and close the inline script.

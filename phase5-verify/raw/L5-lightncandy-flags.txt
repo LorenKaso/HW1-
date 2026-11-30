@@ -1,0 +1,49 @@
+# LightnCandy flags/runtime in espocrm/espocrm:9.0.0-apache container (vendor/zordius/lightncandy/src), captured 2026-11-29
+== Flags.php 39,57-60,74-78
+    const FLAG_HBESCAPE = 256;
+    const FLAG_PROPERTY = 32768;
+    const FLAG_METHOD = 65536;
+    const FLAG_RUNTIMEPARTIAL = 1048576;
+    const FLAG_NOESCAPE = 67108864;
+    const FLAG_JS = 33554456; // FLAG_JSTRUE + FLAG_JSOBJECT + FLAG_JSLENGTH
+    const FLAG_INSTANCE = 98304; // FLAG_PROPERTY + FLAG_METHOD
+    const FLAG_MUSTACHE = 8597536856; // FLAG_ERROR_SKIPPARTIAL + FLAG_MUSTACHELOOKUP + FLAG_MUSTACHELAMBDA + FLAG_NOHBHELPERS + FLAG_MUSTACHESECTION + FLAG_RUNTIMEPARTIAL + FLAG_JSTRUE + FLAG_JSOBJECT
+    const FLAG_HANDLEBARS = 159390624; // FLAG_THIS + FLAG_PARENT + FLAG_HBESCAPE + FLAG_ADVARNAME + FLAG_SPACECTL + FLAG_NAMEDARG + FLAG_SPVARS + FLAG_SLASH + FLAG_ELSE + FLAG_RAWBLOCK
+    const FLAG_HANDLEBARSJS = 192945080; // FLAG_JS + FLAG_HANDLEBARS
+== Context.php 69-70
+                'prop' => $flags & static::FLAG_PROPERTY,
+                'method' => $flags & static::FLAG_METHOD,
+== Runtime.php 160-190
+        while ($base) {
+            $v = $base;
+            foreach ($path as $i => $name) {
+                if (is_array($v)) {
+                    if (isset($v[$name])) {
+                        $v = $v[$name];
+                        continue;
+                    }
+                    if (($i === $plen - 1) && ($name === 'length')) {
+                        return count($v);
+                    }
+                }
+                if (is_object($v)) {
+                    if ($cx['flags']['prop'] && !($v instanceof \Closure) && isset($v->$name)) {
+                        $v = $v->$name;
+                        continue;
+                    }
+                    if ($cx['flags']['method'] && is_callable(array($v, $name))) {
+                        try {
+                            $v = $v->$name();
+                            continue;
+                        } catch (\BadMethodCallException $e) {}
+                    }
+                    if ($v instanceof \ArrayAccess) {
+                        if (isset($v[$name])) {
+                            $v = $v[$name];
+                            continue;
+                        }
+                    }
+                }
+                if ($cx['flags']['mustlok']) {
+== bit check
+HANDLEBARS+JS=192945080 INSTANCE&=0 NOESCAPE&=0 RUNTIMEPARTIAL&=0 HBESCAPE&=256

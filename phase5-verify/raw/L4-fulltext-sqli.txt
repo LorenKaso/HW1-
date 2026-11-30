@@ -1,0 +1,123 @@
+L4 — §7.1-F controlled test: SQL injection via full-text textFilter (SQLI-2; LLM + DAST D6)
+Local test lab only. Captured 2026-11-30 12:44-12:45 (UTC, MariaDB event_time).
+Target: EspoCRM 9.0.0 (commit edc39c2), container espocrm900-espocrm-1 at http://localhost:8080; DB espocrm900-mariadb-1 (MariaDB 10.11.19).
+Entity: Email (the core entity with "fullTextSearch": true, Email.json:794; Account has no full-text search). FULLTEXT index IDX_SYSTEM_FULL_TEXT_SEARCH on email(name, body_plain, body).
+Fresh DB: 0 Email rows, so every list is empty; "total":-2 is Email's countDisabled marker (Email.json:793).
+
+################ Logging
+Enabled before the probes (root, inside the DB container; password from the container env, not shown):
+  SET GLOBAL log_output='TABLE'; TRUNCATE mysql.general_log; SET GLOBAL general_log=ON;   -> @@general_log=1
+Disabled after capture:  SET GLOBAL general_log=OFF;   -> @@general_log=0
+
+################ Requests (curl -v; Authorization redacted, connection-noise lines filtered; [curl] line = status + wall time)
+Template: curl -sS -g -G -v -u admin:*** http://localhost:8080/api/v1/Email --data-urlencode select=id,name --data-urlencode maxSize=1 --data-urlencode 'textFilter=<P>'
+
+################ Probe 1: textFilter = zzz   (single quotes: 0)
+{"total":-2,"list":[]}
+[curl] http_code=200 time_total=1.036492s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Email?select=id%2cname&maxSize=1&textFilter=zzz HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 12:44:55 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 12:44:56 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 22
+< Content-Type: application/json
+< 
+
+################ Probe 2: textFilter = zzz' OR '1'='1   (single quotes: 4)
+{"total":-2,"list":[]}
+[curl] http_code=200 time_total=0.588806s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Email?select=id%2cname&maxSize=1&textFilter=zzz%27+OR+%271%27%3d%271 HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 12:44:56 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 12:44:57 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 22
+< Content-Type: application/json
+< 
+
+################ Probe 3: textFilter = zzz' OR SLEEP(3)-- -   (single quotes: 1)
+{"total":-2,"list":[]}
+[curl] http_code=200 time_total=0.520543s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Email?select=id%2cname&maxSize=1&textFilter=zzz%27+OR+SLEEP%283%29--+- HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 12:44:57 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 12:44:57 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 22
+< Content-Type: application/json
+< 
+
+################ Probe 4: textFilter = zzz' OR 1=1   (single quotes: 1)
+{"total":-2,"list":[]}
+[curl] http_code=200 time_total=0.476679s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Email?select=id%2cname&maxSize=1&textFilter=zzz%27+OR+1%3d1 HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 12:44:58 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 12:44:58 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 22
+< Content-Type: application/json
+< 
+
+################ Actual SQL at the sink (mysql.general_log, verbatim)
+--- Probe 1 (zzz): 3 chars, below the full-text minimum length -> Applier::toSkipFullText() skips MATCH; no full-text clause:
+2026-11-30 12:44:56.387922	SELECT email.assigned_user_id AS `assignedUserId`, email.id AS `id`, email.name AS `name`, email.created_by_id AS `createdById`, email.date_sent AS `dateSent`, email.from_string AS `fromString`, email.from_email_address_id AS `fromEmailAddressId`, fromEmailAddress.name AS `fromEmailAddressName`, email.parent_id AS `parentId`, email.parent_type AS `parentType`, email.is_html AS `isHtml`, email.is_replied AS `isReplied`, email.status AS `status`, email.account_id AS `accountId`, email.message_id AS `messageId`, email.sent_by_id AS `sentById`, email.reply_to_string AS `replyToString`, email.has_attachment AS `hasAttachment`, email.group_folder_id AS `groupFolderId`, email.group_status_folder AS `groupStatusFolder`, emailUserInbox.is_read AS `isRead`, emailUserInbox.is_important AS `isImportant`, emailUserInbox.in_trash AS `inTrash`, emailUserInbox.in_archive AS `inArchive`, emailUserInbox.folder_id AS `folderId` FROM `email` AS `email` LEFT JOIN `email_address` AS `fromEmailAddress` ON email.from_email_address_id = fromEmailAddress.id AND fromEmailAddress.deleted = 0 LEFT JOIN `email_user` AS `emailUserInbox` ON emailUserInbox.email_id = email.id AND emailUserInbox.deleted = 0 AND emailUserInbox.user_id = '6b04961c8d81deb9e' WHERE email.id IS NULL AND email.deleted = 0 ORDER BY email.date_sent DESC, email.id DESC LIMIT 0, 2
+
+--- Probes 2-4 (in order), the general_log query lines containing AGAINST:
+2026-11-30 12:44:57.128123	SELECT email.assigned_user_id AS `assignedUserId`, email.id AS `id`, email.name AS `name`, email.created_by_id AS `createdById`, email.date_sent AS `dateSent`, email.from_string AS `fromString`, email.from_email_address_id AS `fromEmailAddressId`, fromEmailAddress.name AS `fromEmailAddressName`, email.parent_id AS `parentId`, email.parent_type AS `parentType`, email.is_html AS `isHtml`, email.is_replied AS `isReplied`, email.status AS `status`, email.account_id AS `accountId`, email.message_id AS `messageId`, email.sent_by_id AS `sentById`, email.reply_to_string AS `replyToString`, email.has_attachment AS `hasAttachment`, email.group_folder_id AS `groupFolderId`, email.group_status_folder AS `groupStatusFolder`, emailUserInbox.is_read AS `isRead`, emailUserInbox.is_important AS `isImportant`, emailUserInbox.in_trash AS `inTrash`, emailUserInbox.in_archive AS `inArchive`, emailUserInbox.folder_id AS `folderId` FROM `email` AS `email` LEFT JOIN `email_address` AS `fromEmailAddress` ON email.from_email_address_id = fromEmailAddress.id AND fromEmailAddress.deleted = 0 LEFT JOIN `email_user` AS `emailUserInbox` ON emailUserInbox.email_id = email.id AND emailUserInbox.deleted = 0 AND emailUserInbox.user_id = '6b04961c8d81deb9e' WHERE (MATCH (email.name, email.body_plain, email.body) AGAINST ('zzz\' OR \'1\'=\'1' IN BOOLEAN MODE) <> 0) AND email.deleted = 0 ORDER BY email.date_sent DESC, email.id DESC LIMIT 0, 2
+2026-11-30 12:44:57.860213	SELECT email.assigned_user_id AS `assignedUserId`, email.id AS `id`, email.name AS `name`, email.created_by_id AS `createdById`, email.date_sent AS `dateSent`, email.from_string AS `fromString`, email.from_email_address_id AS `fromEmailAddressId`, fromEmailAddress.name AS `fromEmailAddressName`, email.parent_id AS `parentId`, email.parent_type AS `parentType`, email.is_html AS `isHtml`, email.is_replied AS `isReplied`, email.status AS `status`, email.account_id AS `accountId`, email.message_id AS `messageId`, email.sent_by_id AS `sentById`, email.reply_to_string AS `replyToString`, email.has_attachment AS `hasAttachment`, email.group_folder_id AS `groupFolderId`, email.group_status_folder AS `groupStatusFolder`, emailUserInbox.is_read AS `isRead`, emailUserInbox.is_important AS `isImportant`, emailUserInbox.in_trash AS `inTrash`, emailUserInbox.in_archive AS `inArchive`, emailUserInbox.folder_id AS `folderId` FROM `email` AS `email` LEFT JOIN `email_address` AS `fromEmailAddress` ON email.from_email_address_id = fromEmailAddress.id AND fromEmailAddress.deleted = 0 LEFT JOIN `email_user` AS `emailUserInbox` ON emailUserInbox.email_id = email.id AND emailUserInbox.deleted = 0 AND emailUserInbox.user_id = '6b04961c8d81deb9e' WHERE (MATCH (email.name, email.body_plain, email.body) AGAINST ('zzz\' OR SLEEP3 ' IN BOOLEAN MODE) <> 0) AND email.deleted = 0 ORDER BY email.date_sent DESC, email.id DESC LIMIT 0, 2
+2026-11-30 12:44:58.486726	SELECT email.assigned_user_id AS `assignedUserId`, email.id AS `id`, email.name AS `name`, email.created_by_id AS `createdById`, email.date_sent AS `dateSent`, email.from_string AS `fromString`, email.from_email_address_id AS `fromEmailAddressId`, fromEmailAddress.name AS `fromEmailAddressName`, email.parent_id AS `parentId`, email.parent_type AS `parentType`, email.is_html AS `isHtml`, email.is_replied AS `isReplied`, email.status AS `status`, email.account_id AS `accountId`, email.message_id AS `messageId`, email.sent_by_id AS `sentById`, email.reply_to_string AS `replyToString`, email.has_attachment AS `hasAttachment`, email.group_folder_id AS `groupFolderId`, email.group_status_folder AS `groupStatusFolder`, emailUserInbox.is_read AS `isRead`, emailUserInbox.is_important AS `isImportant`, emailUserInbox.in_trash AS `inTrash`, emailUserInbox.in_archive AS `inArchive`, emailUserInbox.folder_id AS `folderId` FROM `email` AS `email` LEFT JOIN `email_address` AS `fromEmailAddress` ON email.from_email_address_id = fromEmailAddress.id AND fromEmailAddress.deleted = 0 LEFT JOIN `email_user` AS `emailUserInbox` ON emailUserInbox.email_id = email.id AND emailUserInbox.deleted = 0 AND emailUserInbox.user_id = '6b04961c8d81deb9e' WHERE (MATCH (email.name, email.body_plain, email.body) AGAINST ('zzz\' OR 1=1' IN BOOLEAN MODE) <> 0) AND email.deleted = 0 ORDER BY email.date_sent DESC, email.id DESC LIMIT 0, 2
+
+################ Summary
+Probe 2  zzz' OR '1'='1      200  0.59s  AGAINST ('zzz\' OR \'1\'=\'1' IN BOOLEAN MODE)   every ' escaped, one literal
+Probe 3  zzz' OR SLEEP(3)-- -  200  0.52s  AGAINST ('zzz\' OR SLEEP3 ' IN BOOLEAN MODE)     no 3 s delay; prepareFilter() also strips ( ) and '--'
+Probe 4  zzz' OR 1=1 (odd ')   200  0.48s  AGAINST ('zzz\' OR 1=1' IN BOOLEAN MODE)         odd quote did NOT disable full-text on the live path
+Context: the odd-quote check (SelectManager.php:2384-2389) is in the legacy SelectManager only, which has no caller in core; it is not the control relied on.
+Control (modern path): DefaultDataComposer.php:86 (prepareFilter), :104-111 (filter -> ExpressionUtil::composeFunction) -> Expression/Util.php:48 (stringifyArgument), :86 (wrap in ' and escape ')
+  -> re-parsed string argument emitted via quote()/PDO::quote (BaseQueryComposer.php:1269-1278) -> MATCH (...) AGAINST (<literal> ...) at BaseQueryComposer.php:915.
+Result: the payload stays inside one backslash-escaped string literal in every case; no injection.

@@ -1,0 +1,55 @@
+L2 — audit of every SelectBuilder withSearchParams/withWhere call site (pinned source)
+Generated: 2026-11-30 11:21:41 UTC   Source: git grep at commit edc39c2 (EspoCRM 9.0.0), application/
+Command: git grep -nE -- '->withSearchParams\(|->withWhere\(' edc39c2 -- application/
+Control column: keywords found within 20 lines before / 8 after the call (withStrictAccessControl | withComplexExpressionsForbidden | withWherePermissionCheck | forbidComplexExpressions | withAccessControlFilter).
+
+## Raw listing + nearby controls
+application/Espo/Core/MassAction/QueryBuilder.php:65 | withStrictAccessControl 
+application/Espo/Core/Record/Service.php:235 | NONE-NEARBY
+application/Espo/Core/Record/Service.php:837 | withStrictAccessControl 
+application/Espo/Core/Record/Service.php:1008 | withComplexExpressionsForbidden withStrictAccessControl 
+application/Espo/Core/Record/Service.php:1209 | withStrictAccessControl 
+application/Espo/Core/Select/SelectManager.php:893 | forbidComplexExpressions withAccessControlFilter withComplexExpressionsForbidden withWherePermissionCheck 
+application/Espo/Modules/Crm/Tools/Activities/Service.php:816 | withComplexExpressionsForbidden withWherePermissionCheck 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:158 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:165 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:220 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:227 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:282 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:289 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:341 | withStrictAccessControl 
+application/Espo/Modules/Crm/Tools/KnowledgeBase/Service.php:348 | withStrictAccessControl 
+application/Espo/Services/Import.php:73 | withStrictAccessControl 
+application/Espo/Services/RecordTree.php:113 | withStrictAccessControl 
+application/Espo/Services/RecordTree.php:182 | withStrictAccessControl 
+application/Espo/Tools/Email/InboxService.php:511 | withAccessControlFilter 
+application/Espo/Tools/Email/InboxService.php:553 | NONE-NEARBY
+application/Espo/Tools/Export/Export.php:301 | withStrictAccessControl 
+application/Espo/Tools/Export/Params.php:115 | NONE-NEARBY
+application/Espo/Tools/Kanban/Kanban.php:144 | withStrictAccessControl 
+application/Espo/Tools/Notification/RecordService.php:72 | NONE-NEARBY
+application/Espo/Tools/Stream/Api/GetNoteReactors.php:71 | withStrictAccessControl 
+application/Espo/Tools/Stream/RecordService/QueryHelper.php:78 | withComplexExpressionsForbidden withWherePermissionCheck 
+application/Espo/Tools/Stream/Service.php:1170 | withStrictAccessControl 
+application/Espo/Tools/User/UsersAccessService.php:122 | withStrictAccessControl 
+TOTAL: 28
+
+## Classification (manual review of each site)
+A. Applies withStrictAccessControl or withComplexExpressionsForbidden (complex-expression ban active): 22
+   MassAction/QueryBuilder.php:65; Record/Service.php:837, :1008, :1209; Crm/Activities/Service.php:816;
+   Crm/KnowledgeBase/Service.php:158, :165, :220, :227, :282, :289, :341, :348; Services/Import.php:73;
+   Services/RecordTree.php:113, :182; Export/Export.php:301; Kanban/Kanban.php:144; Stream/Api/GetNoteReactors.php:71;
+   Stream/RecordService/QueryHelper.php:78; Stream/Service.php:1170; User/UsersAccessService.php:122
+B. No user-controlled where (only fixed server-side where items): 5
+   Core/Record/Service.php:235   getEntity(): SearchParams::create()->withSelect(['*'])->withPrimaryFilter(One) — no where at all
+   Tools/Email/InboxService.php:511   fixed {type:isTrue, attribute:isNotRead}
+   Tools/Email/InboxService.php:553   fixed {type:inFolder, attribute:folderId, value:<server folder id>}
+   Tools/Export/Params.php:115   fixed {type:equals, attribute:id, value:ids}; a user where goes to Export.php:301 (strict)
+   Tools/Notification/RecordService.php:72   Controllers/Notification.php:64-79 builds SearchParams from offset/maxSize only,
+      plus an optional fixed {attribute:createdAt, type:after, value:$after} — user controls the value only, never the attribute
+C. Legacy, no caller in core: 1
+   Core/Select/SelectManager.php:893   buildSelectParams/getSelectParams(..., bool $forbidComplexExpressions = false);
+      the ban applies only if the caller passes true. git grep for '->getSelectParams(' / '->buildSelectParams(' outside
+      SelectManager.php at edc39c2: 0 results (no core caller).
+
+Result: every externally reachable path that accepts a user where[] applies the complex-expression ban.

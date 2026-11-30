@@ -1,0 +1,3 @@
+# Bundled Backbone in espocrm/espocrm:9.0.0-apache container (/var/www/html/client/lib/espo.js), captured 2026-11-30
+_extractParameters:function(e,t){var i=e.exec(t).slice(1);return M.map(i,function(e,t){return t===i.length-1?e||null:e?decodeURIComponent(e):null})}}),a.History=function(){this.handlers=[
+# Observed: every route param except the last (query string) is decodeURIComponent-ed before Espo's router splits it.

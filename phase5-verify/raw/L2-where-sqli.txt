@@ -1,0 +1,136 @@
+L2 — §7.1-F controlled test: SQL injection via where[] complex expression / # alias
+Captured: 2026-11-30 11:20:28 UTC
+Target: EspoCRM 9.0.0 (commit edc39c2), container espocrm900-espocrm-1, http://localhost:8080
+Auth: admin (HTTP Basic; Authorization header redacted below)
+Command template (one run per attribute <A>):
+  curl -sS -g -G -v -u admin:*** http://localhost:8080/api/v1/Account \
+    --data-urlencode maxSize=1 --data-urlencode select=id,name \
+    --data-urlencode 'where[0][type]=equals' --data-urlencode 'where[0][attribute]=<A>' \
+    --data-urlencode 'where[0][value]=TestInjectionAccount'
+Curl connection-noise lines (* Trying / Connected) are filtered; everything else is verbatim.
+
+################ attribute = name
+{"total":0,"list":[]}* Host localhost:8080 was resolved.
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Account?maxSize=1&select=id%2cname&where[0][type]=equals&where[0][attribute]=name&where[0][value]=TestInjectionAccount HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 11:20:28 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 11:20:29 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 21
+< Content-Type: application/json
+< 
+
+
+################ attribute = #name
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Account?maxSize=1&select=id%2cname&where[0][type]=equals&where[0][attribute]=%23name&where[0][value]=TestInjectionAccount HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 403 Forbidden
+< Date: Mon, 30 Nov 2026 11:20:29 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: Complex expressions are forbidden in where.
+< Content-Length: 0
+< Content-Type: application/json
+< 
+
+
+################ attribute = MONTH:(createdAt)
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Account?maxSize=1&select=id%2cname&where[0][type]=equals&where[0][attribute]=MONTH%3a%28createdAt%29&where[0][value]=TestInjectionAccount HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 403 Forbidden
+< Date: Mon, 30 Nov 2026 11:20:30 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: Complex expressions are forbidden in where.
+< Content-Length: 0
+< Content-Type: application/json
+< 
+
+
+################ attribute = assignedUser.id
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Account?maxSize=1&select=id%2cname&where[0][type]=equals&where[0][attribute]=assignedUser.id&where[0][value]=TestInjectionAccount HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 403 Forbidden
+< Date: Mon, 30 Nov 2026 11:20:31 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: Complex expressions are forbidden in where.
+< Content-Length: 0
+< Content-Type: application/json
+< 
+
+
+################ attribute = #(SELECT 1)
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Account?maxSize=1&select=id%2cname&where[0][type]=equals&where[0][attribute]=%23%28SELECT+1%29&where[0][value]=TestInjectionAccount HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 403 Forbidden
+< Date: Mon, 30 Nov 2026 11:20:32 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: Complex expressions are forbidden in where.
+< Content-Length: 0
+< Content-Type: application/json
+< 
+
+
+################ attribute = name)--
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Account?maxSize=1&select=id%2cname&where[0][type]=equals&where[0][attribute]=name%29--&where[0][value]=TestInjectionAccount HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 400 Bad Request
+< Date: Mon, 30 Nov 2026 11:20:32 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: Not existing attribute 'name)--' in where.
+< Content-Length: 0
+< Connection: close
+< Content-Type: application/json
+< 
+* shutting down connection #0
+
+
+################ Notes
+- Baseline returned {"total":0,"list":[]}: this is a fresh DB without the seeded 'TestInjectionAccount', so the probe shows the simple attribute is ACCEPTED (200); no row was matched.
+- 403/400 responses have an empty body (Content-Length: 0); the reason is in the X-Status-Reason header.
+- Code: ban = application/Espo/Core/Select/Where/Checker.php:116-119 (QueryUtil::isComplexExpression, ORM/QueryComposer/Util.php:34-57: literal, contains '.' or ':', or starts with '#');
+  existence check = Checker.php:159-160. Both run before any SQL is composed.

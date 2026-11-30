@@ -1,0 +1,106 @@
+L9 — §7.1-F controlled test: reflected XSS via the unsubscribe entry point (XSS-5; LLM + DAST D5)
+Local test lab only. Captured 2026-11-30 (UTC).
+Target: EspoCRM 9.0.0 (commit edc39c2), container espocrm900-espocrm-1 at http://localhost:8080 (PHP 8.3.16).
+Entry point: GET /?entryPoint=unsubscribe&emailAddress=<a>&hash=<h> (NoAuth; EntryPoints/Unsubscribe.php:59-79, processWithHash :100-107).
+Gate: UnsubscribeService.php:322-337 (hash mismatch -> NotFound; address not stored -> NotFound).
+Hash: Hasher.php:43-47 = md5(hash_hmac('sha256', <address>, hashSecretKey, true)). hashSecretKey read inside the container
+  from data/config-internal.php and NEVER printed; secret length: 32. Minted with:
+  docker exec espocrm900-espocrm-1 php -r '$a=array_merge(include ".../config.php", include ".../config-internal.php"); echo md5(hash_hmac("sha256", $argv[1], $a["hashSecretKey"], true));' <address>
+  (prints only the 32-hex hash). The hash below is an unsubscribe token for this throwaway test address only.
+Test address: l9-victim-1796043771@example.com (unique, created for this run). Admin Authorization header redacted; curl connection-noise lines filtered.
+
+################ Step 1: invalid hash (hash=deadbeef), XSS-shaped emailAddress, no auth
+[curl] http_code=404 time_total=0.691820s size_download=27
+* using HTTP/1.x
+> GET /?entryPoint=unsubscribe&emailAddress=%22%3e%3cscript%3ealert%281%29%3c%2fscript%3e%40x.test&hash=deadbeef HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 404 Not Found
+< Date: Mon, 30 Nov 2026 13:02:52 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: 
+< Content-Length: 27
+< Content-Type: text/html; charset=UTF-8
+< 
+[check] body contains '<script>alert(1)': 0
+
+################ Step 2a: VALID hash for an address not yet stored (l9-victim-1796043771@example.com), no auth
+[curl] http_code=404 time_total=0.493590s size_download=27
+* using HTTP/1.x
+> GET /?entryPoint=unsubscribe&emailAddress=l9-victim-1796043771%40example.com&hash=81b22ec4e1a86b307dc9908ae4e7e2c8 HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 404 Not Found
+< Date: Mon, 30 Nov 2026 13:02:53 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Status-Reason: 
+< Content-Length: 27
+< Content-Type: text/html; charset=UTF-8
+< 
+
+################ Step 2b-i: create Contact with that address (admin)
+[curl] http_code=200 time_total=0.741490s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> POST /api/v1/Contact HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 88
+> 
+* upload completely sent off: 88 bytes
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 13:02:53 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 13:02:54 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 942
+< Content-Type: application/json
+< 
+[response body excerpt] {'id': '6b0d73fe2394b951a', 'name': 'L9 Victim', 'emailAddress': 'l9-victim-1796043771@example.com'}
+
+################ Step 2b-ii: same VALID hash, address now exists, no auth
+[curl] http_code=200 time_total=0.482884s size_download=9336
+* using HTTP/1.x
+> GET /?entryPoint=unsubscribe&emailAddress=l9-victim-1796043771%40example.com&hash=81b22ec4e1a86b307dc9908ae4e7e2c8 HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 13:02:54 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-Content-Type-Options: nosniff
+< Content-Security-Policy: script-src 'self' 'nonce-35a5985fcfb2a9d8a3fe8d99c67f7170' 'unsafe-eval' https://maps.googleapis.com; frame-ancestors 'self'
+< Vary: Accept-Encoding
+< Transfer-Encoding: chunked
+< Content-Type: text/html; charset=UTF-8
+< 
+[404 bodies] step 1: <h1>404 Page Not Found</h1>   step 2a: <h1>404 Page Not Found</h1>
+
+[reflection] 200 body, inline script opening tag (line 23) and the app.doAction block (lines 39-44), verbatim:
+        <script nonce="35a5985fcfb2a9d8a3fe8d99c67f7170">
+   ...
+                app.doAction({
+                    controllerClassName: 'crm:controllers/unsubscribe',
+                    action: 'unsubscribe',
+                    options: {"actionData":{"emailAddress":"l9-victim-1796043771@example.com","hash":"81b22ec4e1a86b307dc9908ae4e7e2c8","isSubscribed":true},"view":null,"template":null},
+                });
+            
+
+################ Summary
+Step 1   hash=deadbeef, XSS-shaped address            404  payload not reflected (body: 404 page)
+Step 2a  valid hash, address not stored               404  existence gate
+Step 2b  Contact created (200), same valid hash       200  reflected emailAddress = the stored address, inside JSON in a nonce'd inline script
+Encoding: see raw/L9-json-encode.txt (</script> -> <\/script>).
