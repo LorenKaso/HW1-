@@ -14,17 +14,17 @@
 **Source reading:** the pinned source is read with `git show edc39c2:<path>` from the unmodified checkout at `espocrm/`, so line numbers match Phases 2–4.
 
 **Test data created during verification** (seeded by `run_live_tests.ps1`, idempotent):
-- `Account` "TestInjectionAccount" — baseline for the SQLi tests (L2, L4).
+- `Account` "TestInjectionAccount" — baseline for the SQLi tests (L2).
 - `Email` "TestFtMatch …" — gives the full-text (MATCH) path real data (L4).
 - `EmailTemplate` "XSS-Probe-Tpl" + 10 `L8-vec-*` templates — L8 payloads.
-- `Note` (stream Post) on the account — L12 payload.
-- `Contact` "Unsub Victim" (victim@example.com) + a valid unsubscribe hash — L9 valid-hash path.
+- `Note` (stream Post) on `Account` "Test Company 2" (id `6b0a296f97a2adb5d`) — L12 payload.
+- `Contact` with `l9-victim-1796043771@example.com` (id `6b0d73fe2394b951a`), created during L9 test 2b (not pre-seeded) — L9 valid-hash path.
 - `User` "reguser" (type=regular, no roles) — L8 severity / ACL check.
 
 **Scope (per §7.1):** full §7.1 verification of every finding reported by **two of the three** approaches: **{L1, L4, L5, L6, L7, L8, L9, L10, L11, L12}**. SAST ∩ LLM contributes L1, L5, L6, L7, L8, L10, L11, L12 (custom Semgrep rules S1–S7). LLM ∩ DAST adds L4 and L9 (Phase 4 D6/D5). L8 and L12 are reported by all three. Single-approach findings get a short block: **L3** (LLM) and **D1**, the Stream SQLi (DAST/ZAP). **L2** is LLM-only (DAST tested only the adjacent `q` surface, not `where[]`) but is verified in full anyway. The standard `semgrep --config=auto` run (SSRF/path matches, e.g. `extension.php`) is out of scope, because Phase 3 counts custom rules only.
 
 **How each client-side / server-side control was verified (no reliance on a code port):**
-- **Live app in a real browser:** headless Microsoft Edge driven by Playwright runs the *actual* client code (`moderateSanitizeHtml`, the Summernote editor, the iframe render) and records JS dialogs + CSP violations — with the page CSP enforced and (as a control) bypassed. Scripts: `l8_browser_check.py`, `l8_bypass_vectors.py`, `l8_bypass_csp.py`, `l8_control_benign.py`, `l8_locate_violation.py`, `l7_l12_browser.py` (L7 template-manager + L12 stream post). (`l8_retry_vectors.py` re-attempts 3 vectors whose editor failed to load; it is flaky and produced no artifact — the 7 clean vectors are decisive.)
+- **Live app in a real browser:** headless Microsoft Edge driven by Playwright runs the *actual* client code (`moderateSanitizeHtml`, the Summernote editor, the iframe render) and records JS dialogs + CSP violations — with the page CSP enforced and (as a control) bypassed. Scripts: `l8_browser_check.py`, `l8_bypass_vectors.py`, `l8_bypass_csp.py`, `l8_control_benign.py`, `l8_locate_violation.py`, `l7_l12_browser.py` (L7 template-manager + L12 stream post). (Final run, `raw/L8-bypass-vectors.json`: 9 of 10 vectors loaded; v1 timed out in both modes and is inconclusive. An earlier retry script, `l8_retry_vectors.py`, produced no artifact.)
 - **PHP in the container:** the L9 hash is minted with `php -r` using the same expression as `Hasher::hash` (secret never printed; `raw/L9-unsubscribe.txt`).
 - **Actual SQL at the sink:** MariaDB `general_log` captured the real full-text query for each L4 payload (`raw/L4-fulltext-sqli.txt`).
 - **Live CSP header:** `raw/security-headers.txt`.

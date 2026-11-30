@@ -66,6 +66,21 @@ and shown to every follower of the record, so the blast radius is large. The val
 DOMPurify, but the HTML is modified **after** sanitization (mailto regex rewrite, DOM re-serialization),
 which can reintroduce markup. **Needs investigation** — Phase 5 must show a post-sanitization mutation.
 
+### Dismissed ERROR hits
+
+The scan produced 16 ERROR-level hits. Nine became S1–S6 (S1 = 2 hits, S2 = 1, S3 = 3, S4–S6 = 1 each).
+The other seven were examined and not taken forward as findings. The reasons below are our reading of
+the code, not a verified classification.
+
+| Location | Rule | Why not taken forward |
+|---|---|---|
+| `Core/Console/Commands/Upgrade.php:366` | php-dangerous-exec-nonliteral | command built from a command-line argument; not reachable over HTTP in this reading |
+| `Core/Console/Commands/Upgrade.php:504` | php-dangerous-exec-nonliteral | `shell_exec("echo test")`: a fixed string, so a rule mismatch |
+| `Core/Formula/Functions/ExtGroup/MarkdownGroup/TransformType.php:55` | php-email-html-injection | formula function; formulas are written by admins, but the argument can be record data |
+| `Core/Htmlizer/Htmlizer.php:206` | php-email-html-injection | `nl2br` on every string value in `Htmlizer::format()`; a possible HTML-injection candidate for PDF output |
+| `Tools/EmailTemplate/Formatter.php:127` | php-email-html-injection | same class as S3 (record values into email HTML); later analysed in Phase 5 under L10 |
+| `client/res/templates/admin/template-manager/edit.tpl:19, 25` | handlebars-triple-stash-targeted | inserts child field views, not the URL value that L7 concerns (S4 is `edit.tpl:2`) |
+
 ## 4. Limitations
 
 - **A match is a candidate, not a vulnerability.** 499 raw matches → 7 in-scope findings

@@ -250,7 +250,7 @@ step 6 are hardening recommendations. They are not presented as fixes of confirm
 
 ## Appendix – SAST ERROR hits outside the 13 findings
 
-Phase 3 dismissed these hits without recording a reason, and Phase 5 did not verify them. They are
+Phase 3 dismissed these hits (reasons in Phase 3 `comparison.md` §3, "Dismissed ERROR hits"), and Phase 5 did not verify them. They are
 listed so that SAST's output is not understated. The notes are our reading of the code, **not a
 verified classification**.
 

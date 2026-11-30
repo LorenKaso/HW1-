@@ -4,7 +4,7 @@
 
 **Scan:** Context on http://localhost:8080; traditional Spider and AJAX Spider; passive and active scan; manual verification in the Manual Request Editor.
 
-**Date:** 2026-11-28.
+**Date:** 2026-11-28 (scans and manual tests); the ZAP report was exported on 2026-11-29.
 
 **SAST:** Semgrep Community Edition 1.186.0 (`../phase3-sast/comparison.md`).
 

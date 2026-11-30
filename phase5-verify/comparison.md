@@ -311,7 +311,7 @@ One row per unique finding across all phases; `findings.csv` is the machine-read
 
 \* L2 is LLM-only with an adjacent DAST test; verified in full beyond the §7.1 requirement.
 
-**Tally (13 unique findings):** **0 Confirmed · 7 False positive** (L2, L3, L4, L8, L9, L12, D1) **· 6 Unconfirmed** (L1, L5, L6, L7, L10, L11). The DAST findings (D1–D2 merged as D1; D3–D6) and the custom SAST hits (S1–S7) are consolidated as duplicates into their matching findings. Every False positive rests on a positively-identified, runtime- or code-verified control. L8 is a confirmed *sanitizer weakness* neutralized by the shipped CSP (config-dependent). Phase 5 moved **L3** from Unconfirmed to a reasoned False positive and added runtime results for L5, L7 and L12.
+**Tally (13 unique findings):** **0 Confirmed · 7 False positive** (L2, L3, L4, L8, L9, L12, D1) **· 6 Unconfirmed** (L1, L5, L6, L7, L10, L11). The DAST findings (D1–D2 merged as D1; D3–D6) and the custom SAST hits (S1–S7) are consolidated as duplicates into their matching findings. Every False positive rests on a positively-identified, runtime- or code-verified control. L8 is a confirmed *sanitizer weakness* neutralized by the shipped CSP (config-dependent). Phase 5 moved **L3** from Unconfirmed to a reasoned False positive and added runtime results for L12, plus preliminary runtime probes for L5 and L7 (captures not in the repository; neither classification rests on them).
 
 ## 5. Strategic note (0 confirmed → Phase 7)
 

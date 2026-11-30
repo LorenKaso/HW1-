@@ -19,6 +19,7 @@
 | URL | http://localhost:8080 (bound to 127.0.0.1, local only) |
 | Login | admin user defined in compose; password reset with `php command.php set-password admin` |
 | Compose project | espocrm900 |
+| Protocol | The app runs over HTTP on localhost:8080 (no TLS). The https://localhost:8080 node in the site tree was a stray browser entry with no alerts. The report and all alerts are on the HTTP site. |
 
 
 ## Test data (report §6.2 step 2)
@@ -56,7 +57,7 @@ Evidence: `raw/zap-alerts-list-1.png`, `raw/zap-alerts-list-2.png`, `raw/after.p
 
 ## Raw output (report §6.2 step 3)
 
-- `raw/zap-report.html` / `raw/zap-report.json` — exported ZAP report (alerts).
+- `raw/2026-11-29-ZAP-Report-localhost.html` — exported ZAP report (alerts). HTML only; no JSON export.
 - `raw/spider-urls.csv` — spider coverage (208 URLs).
 - `raw/sites-tree*.png` — the crawled site tree.
 - `raw/d1`–`d6` screenshots — manual verification evidence.
