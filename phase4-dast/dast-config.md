@@ -49,8 +49,8 @@ Passive scanning ran automatically during exploration. None of its alerts are in
 ## Active scanning (report §6.2 step 7)
 
 Active scan run against the in-context URLs found by the spiders, authenticated as admin.
-Scan policy: default (injection and XSS active rules enabled). Result: 5 SQL Injection alerts,
-all on the Stream endpoint parameters (`after`, `order`, `orderBy`, `offset`, `maxSize`); 0 XSS
+Scan policy: default (injection and XSS active rules enabled). Result: 5 SQL Injection alert
+instances, on stream-list parameters: `after`, `maxSize` (twice) and `offset` on `/api/v1/Stream`, and `orderBy` on `/api/v1/User/{id}/stream` (as listed in the ZAP report); 0 XSS
 alerts. The SQL injection alerts were verified by hand as false positives (D1, D2 in `findings.csv`).
 Evidence: `raw/zap-alerts-list-1.png`, `raw/zap-alerts-list-2.png`, `raw/after.png`,
 `raw/sqli-orderby-rejected.png`.

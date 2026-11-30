@@ -84,7 +84,7 @@ Ten findings were reported by at least two approaches. This is the set Phase 5 v
 | | LLM (Claude Opus 5.5, runs A + B) | SAST (Semgrep 1.186.0, custom rules) | DAST: ZAP 2.17.0, authenticated | DAST: manual tests |
 |---|---|---|---|---|
 | Raw output | 21 listed findings (A 9, B 12) | 499 hits at 480 `file:line` locations (16 ERROR, 67 WARNING, 416 INFO) | 25 alert types; 5 SQL injection instances in scope | 4 tests (D3–D6) |
-| After its own triage | 12 unique findings | 7 findings (S1–S7, 11 locations); about 96% of locations never became candidates | 2 alert groups (D1, D2) | 4 safe results |
+| After its own triage | 12 unique findings | 7 findings (S1–S7, 11 locations); 469 of 480 locations (98%) did not become one of S1–S7 | 2 alert groups (D1, D2) | 4 safe results |
 | What it covers | 32 selected files | whole repository, 4,143 files | 208 spidered URLs + 18 AJAX URLs | 4 chosen paths |
 | Triage and verification cost | 69 citations and 48 code blocks checked (0 invented); controls outside the files needed Phase 5 | largest triage load: 499 hits; no reason recorded for dismissed ERROR hits | small: few alerts, re-checked by hand | high per test |
 | Strength | found mechanisms that need application logic (L1 quoting order, L2, L6) | broad and repeatable; supported 8 of the 12 LLM findings | tests the running system | tests real defences |
@@ -109,7 +109,7 @@ It depends on what is counted. All three measures come from this investigation:
 
 - **By count of verified findings: the LLM**, with 6 (L2, L3, L4, L8, L9, L12). It had itself rated some of these *likely false positive* in at least one run (L3, L4, L9, L12). Counting only the issues it claimed, it has 4 (L2, L3, L4, L8).
 - **By rate: DAST.** All 5 of its matrix findings were false positives. Four of those were manual tests of LLM hypotheses, which had returned a safe result already in Phase 4. ZAP's own alerts produced one finding (D1), and it was false.
-- **By raw noise: SAST, by a wide margin.** Of 480 distinct locations, about 96% were discarded before verification. Only 2 of its 8 matrix findings were false positives after verification, but that is after heavy triage, and 6 remain open rather than correct.
+- **By raw noise: SAST, by a wide margin.** Of 480 distinct locations, 469 (98%) were discarded before verification. Only 2 of its 8 matrix findings were false positives after verification, but that is after heavy triage, and 6 remain open rather than correct.
 
 ### Q3. Which vulnerabilities were identified only by the LLM?
 **L2 and L3**, both SQL injection candidates inside the ORM query builder. Both are **false positives**:
@@ -186,6 +186,7 @@ checkable. The `Formatter.php` step that L10 named as unknown does turn out to a
 - **A flagged sink that is safe:** the second `shell_exec` hit in S1 (`Pusher.php:414`) is protected by an allow-list that keeps only `[A-Za-z0-9-]` (Phase 5, L1 sink 2).
 - **A rule mismatch:** `Upgrade.php:504` is `shell_exec("echo test")`, a fixed string that the "non-literal" rule matched.
 - **Audit-rule noise:** the broad triple-stash and DOM-sink rules produced most of the 499 hits and few candidates.
+- **Taint analysis found nothing.** The only taint rule, `espo-request-to-shell` (Request getter → exec sink), returned 0 hits. Every SAST result came from a pattern rule. L1's input arrives as a WebSocket message, not through a Request getter, so the data-flow rule could not see the one path that Phase 5 found most dangerous.
 
 The pattern is that SAST finds the raw sink reliably, but does not see the sanitizer, allow-list or CSP
 that decides exploitability. The reverse risk also showed up: the only line-level hit on L8's real
@@ -211,7 +212,10 @@ reachable by DAST:
 **A component alert worth recording:** ZAP also raised *Vulnerable JS Library* (High) for DOMPurify
 2.5.6. It is a version alert rather than an injection or XSS finding, so it has no matrix row.
 Phase 5 (§6) records that these advisories were not assessed. Because it relies on DOMPurify for L12
-and L11, they remain an open question for both.
+and L11, they remain an open question for both. The other alerts are outside injection and XSS
+(configuration, information disclosure, authentication, and a *Buffer Overflow* long-string probe).
+ZAP's *CSP Header Not Set* alert lists only JSON API responses and `sitemap.xml`; the HTML pages that
+L7, L8 and L11 depend on do send the CSP (`phase5-verify/raw/security-headers.txt`).
 
 ### Q11. What combination of approaches would you recommend for a real software development organization?
 **All of them in a pipeline that ends in verification.** In this study, none of the three alone could

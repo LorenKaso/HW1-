@@ -12,7 +12,7 @@
 | Code analysed | whole repo, 4,143 files | 32 selected files |
 | Raw results | 499 | 12 (L1–L12) |
 | In-scope findings after triage |  7 (S1–S7) | 12 |
-| Noise (false positives) | 483 (416 tpl-audit + 67 js-audit) | — |
+| Audit-rule hits not taken forward | 481 (416 tpl-audit + 65 of the 67 js-audit; the other 2 are S7) | — |
 | Phase 2 findings also surfaced | 8 of 12 (L1, L5, L6, L7, L8, L10, L11, L12) | — |
 | Not surfaced | L2, L3, L4 (SQL), L9 (reflected) — by design | — |
 
