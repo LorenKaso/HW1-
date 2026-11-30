@@ -268,13 +268,17 @@ Phase 4 (D3) only tested the standard KB field (DOMPurify). The flagged path is 
 - **B. Source.** `Note.post`.
 - **C/D. Controls.** Server stores the post raw (`raw/L12-stream-post.txt`), but rendering runs a `<`-pre-escape and DOMPurify:
   ```js
-  text = text.replace(/\</g, '\\<');       // view-helper.js:707
+  text = text.replace(/\</g, '\\<');       // view-helper.js:706
   ...
   text = DOMPurify.sanitize(text, {}).toString();   // view-helper.js:718 (DOMPurify 2.5.6)
   ```
   then a `DOMParser` re-parse to splice mention avatars.
-- **E/F. Controlled test (Phase 5 browser, headless Edge, `raw/L7-L12-browser.json`).** Opened the Account stream holding the stored `Note` whose `post` is `XSS test <img src=x onerror=alert('L12')> <script>alert(1)</script>`. It renders as **HTML-encoded text** — DOM excerpt: `XSS test &lt;img src=x onerror=alert('L12')&gt; &lt;script&gt;alert(1)&lt;/script&gt;` — with **0 dialogs**, **no live `img[onerror]`**, and no CSP violation (`raw/L12-stream-render.png`). This matches DAST D4 and is now on the same evidence footing as L8.
-- **G. Classification: False positive.** DOMPurify 2.5.6 (a well-audited allow-list) is the dominant control and the markup is encoded to text at render; only a theoretical mutation-XSS via the post-sanitize re-parse remains, with no concrete vector.
+- **E/F. Controlled test** (`raw/L12-stream-post.txt`, `raw/L12-stream-render.json`, `raw/L12-stream-render.png`; local lab, 2026-11-30). `POST /api/v1/Note` (admin) stored a Post on Account "Test Company 2" with `post` = `XSS test <img src=x onerror=alert('L12')> <script>alert(1)</script>`; the `GET` read-back is **byte-identical**, so the server does not filter it. Headless Edge 157 (admin, **CSP enforced as shipped**, no bypass) then opened `#Account/view/6b0a296f97a2adb5d`. The post node (`.cell-post .complex-text`) rendered as **HTML-encoded text**:
+  ```html
+  <p>XSS test &lt;img src=x onerror=alert('L12')&gt; &lt;script&gt;alert(1)&lt;/script&gt;</p>
+  ```
+  Measured: **0 dialogs**, **0** `img` / `img[onerror]` / `script` elements in the post, **0** `img[onerror]` on the whole page, **0 CSP violations**, 0 console errors. The screenshot shows the markup as plain text. This matches DAST D4.
+- **G. Classification: False positive** (runtime-verified: `<` pre-escape `view-helper.js:706` + DOMPurify 2.5.6 `:718`). DOMPurify 2.5.6 (a well-audited allow-list) is the dominant control and the markup is encoded to text at render; only a theoretical mutation-XSS via the post-sanitize re-parse remains, with no concrete vector.
 - **Impact if a mutation bypass existed:** stored XSS (high). **Remediation:** none required; optionally re-sanitize after the mention re-parse.
 
 ## 3. Single-phase findings (verification blocks, §7.4)
@@ -301,7 +305,7 @@ One row per unique finding across all phases; `findings.csv` is the machine-read
 | L9 | Reflected XSS, unsubscribe | ✓ | – | ✓ (D5) | yes | **False positive** (hash+existence gate; slash-escape) | L9-unsubscribe.txt; L9-json-encode.txt |
 | L10 | HTML injection, email `Processor` | ✓ | ✓ (S3) | not reachable | yes | Unconfirmed; scope-limited (HTML injection, not XSS) | §2 L6/L10 block; L6-L10-michelf-defaults.txt |
 | L11 | Stored XSS, inbound email iframe | ✓ | ✓ (S7) | not reachable | yes | Unconfirmed (DOMPurify on every iframe path; mXSS residual; not run) | §2 L11 block; wysiwyg.js:290-302,600-602; L7-csp-header.txt |
-| L12 | Stored XSS, stream post | ✓ | ✓ (S5) | ✓ (D4) | yes | **False positive** (DOMPurify 2.5.6; rendered as text) | L7-L12-browser.json; L12-stream-render.png |
+| L12 | Stored XSS, stream post | ✓ | ✓ (S5) | ✓ (D4) | yes | **False positive** (DOMPurify 2.5.6; rendered as text) | L12-stream-render.json; L12-stream-render.png; L12-stream-post.txt |
 | D1 | SQLi, Stream params | judged safe | – | ✓ (D1/D2) | no | **False positive** (identical true/false) | phase4-dast (D1,D2) |
 
 \* L2 is LLM-only with an adjacent DAST test; verified in full beyond the §7.1 requirement.

@@ -1,0 +1,328 @@
+{
+  "finding": "L8",
+  "target": "EspoCRM 9.0.0 (commit edc39c2), http://localhost:8080, local test lab",
+  "user": "admin",
+  "browser": "Microsoft Edge (headless) via Playwright 1.48, one fresh browser process per (vector, mode)",
+  "modes": {
+    "enforced": "CSP as shipped (server header honoured)",
+    "bypassed": "control: Playwright bypass_csp=True (browser ignores CSP; server and app config unchanged)"
+  },
+  "views": {
+    "edit": "#EmailTemplate/edit/<id>: weak path getValueForEdit -> moderateSanitizeHtml -> $summernote.html()",
+    "detail": "#EmailTemplate/view/<id>: sanitizeHtml -> DOMPurify"
+  },
+  "executedMeans": "a native alert/confirm/prompt dialog fired whose message equals the vector id",
+  "perRunTimeoutSeconds": 45,
+  "payloadNotation": "\\n \\t \\f in 'payload' are the real control characters in the stored body",
+  "templatesReused": "created earlier in this run session; not recreated",
+  "startedUtc": "2026-11-30T14:22:08+00:00",
+  "mode": "enforced (CSP as shipped)",
+  "byDirective": {
+    "script-src-attr": [
+      "v2/edit",
+      "v2/edit",
+      "v2/detail",
+      "v2/detail",
+      "v3/edit",
+      "v3/edit",
+      "v3/detail",
+      "v3/detail",
+      "v4/edit",
+      "v4/edit",
+      "v4/detail",
+      "v4/detail",
+      "v5/edit",
+      "v5/edit",
+      "v5/detail",
+      "v5/detail",
+      "v6/detail",
+      "v6/detail",
+      "v7/detail",
+      "v7/detail",
+      "v10/detail",
+      "v10/detail"
+    ],
+    "script-src-elem": [
+      "v8/edit",
+      "v8/edit"
+    ]
+  },
+  "perVector": {
+    "v1": {
+      "vector": "v1",
+      "templateId": "6b0d82320ff2d4f9a",
+      "mode": "enforced",
+      "status": "failed-to-init / inconclusive",
+      "reason": "timeout 45s",
+      "lastStep": "[v1/enforced] edit loaded=False"
+    },
+    "v2": {
+      "edit": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        }
+      ],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    },
+    "v3": {
+      "edit": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        }
+      ],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    },
+    "v4": {
+      "edit": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        }
+      ],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    },
+    "v5": {
+      "edit": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 47990
+        }
+      ],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    },
+    "v6": {
+      "edit": [],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    },
+    "v7": {
+      "edit": [],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    },
+    "v8": {
+      "edit": [
+        {
+          "directive": "script-src-elem",
+          "effective": "script-src-elem",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 832
+        },
+        {
+          "directive": "script-src-elem",
+          "effective": "script-src-elem",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 17,
+          "column": 832
+        }
+      ],
+      "detail": []
+    },
+    "v9": {
+      "edit": [],
+      "detail": []
+    },
+    "v10": {
+      "edit": [],
+      "detail": [
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        },
+        {
+          "directive": "script-src-attr",
+          "effective": "script-src-attr",
+          "blocked": "inline",
+          "sample": "",
+          "source": "http://localhost:8080/client/lib/espo.js",
+          "line": 53,
+          "column": 15193
+        }
+      ]
+    }
+  },
+  "benignControl": {
+    "edit": [],
+    "detail": []
+  }
+}

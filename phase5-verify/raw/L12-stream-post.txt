@@ -1,0 +1,61 @@
+L12 — stored stream post: the server stores the payload verbatim (input to the §7.1-F browser test)
+Local test lab only. Captured 2026-11-30 (UTC). Target: EspoCRM 9.0.0 (commit edc39c2), http://localhost:8080.
+Account: Test Company 2 (6b0a296f97a2adb5d), chosen because it had no prior stream posts. Admin Authorization header redacted; curl connection-noise lines filtered.
+
+################ POST /api/v1/Note (admin)
+Request body (verbatim): {"type": "Post", "parentType": "Account", "parentId": "6b0a296f97a2adb5d", "post": "XSS test <img src=x onerror=alert('L12')> <script>alert(1)</script>"}
+[curl] http_code=200 time_total=0.906489s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> POST /api/v1/Note HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 153
+> 
+* upload completely sent off: 153 bytes
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 13:46:21 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 13:46:21 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 518
+< Content-Type: application/json
+< 
+
+################ GET /api/v1/Note/6b0d7e2d953bd2c8d (admin)
+[curl] http_code=200 time_total=0.580930s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/Note/6b0d7e2d953bd2c8d HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 13:46:22 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 13:46:22 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 704
+< Content-Type: application/json
+< 
+
+################ Stored value (from the GET response body)
+id: 6b0d7e2d953bd2c8d
+type: Post
+parentType/parentId: Account 6b0a296f97a2adb5d
+createdAt: 2026-11-30 13:46:21
+post (sent):    XSS test <img src=x onerror=alert('L12')> <script>alert(1)</script>
+post (stored):  XSS test <img src=x onerror=alert('L12')> <script>alert(1)</script>
+byte-identical: True
+
+Result: the server performs no HTML encoding or filtering on Note.post; any protection must happen at render (see raw/L12-stream-render.json).

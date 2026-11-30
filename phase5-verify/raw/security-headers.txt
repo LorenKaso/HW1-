@@ -1,0 +1,26 @@
+Shipped HTTP security headers (no config change; clientCspDisabled not set)
+Local test lab only. Captured 2026-11-30 14:02 UTC. Target: EspoCRM 9.0.0 (commit edc39c2), http://localhost:8080.
+Source of the CSP: application/Espo/Core/Utils/ClientManager.php:102 (skip if clientCspDisabled), :106 (base script-src), :109 (clientCspScriptSourceList).
+
+################ GET / (the app HTML page, unauthenticated) — response headers, verbatim
+HTTP/1.1 200 OK
+Date: Mon, 30 Nov 2026 14:02:27 GMT
+Server: Apache/2.4.62 (Debian)
+X-Content-Type-Options: nosniff
+Content-Security-Policy: script-src 'self' 'nonce-4c0ccc399a795fece9137b66c9cf727e' 'unsafe-eval' https://maps.googleapis.com; frame-ancestors 'self'
+Vary: Accept-Encoding
+Transfer-Encoding: chunked
+Content-Type: text/html; charset=UTF-8
+
+################ GET /?entryPoint=unsubscribe&id=x — response headers (another HTML entry point; error page)
+HTTP/1.1 404 Not Found
+Date: Mon, 30 Nov 2026 14:02:27 GMT
+Server: Apache/2.4.62 (Debian)
+X-Status-Reason: No item.
+Content-Length: 35
+Content-Type: text/html; charset=UTF-8
+
+################ Check
+CSP line: Content-Security-Policy: script-src 'self' 'nonce-a10c5aba9a81026b2c21f8f767b21f20' 'unsafe-eval' https://maps.googleapis.com; frame-ancestors 'self'
+'unsafe-inline' present in script-src: 0 (0 = absent)
+nonce present: 1 ; 'unsafe-eval' present: 1

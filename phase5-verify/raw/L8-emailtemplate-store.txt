@@ -1,0 +1,58 @@
+L8 — stored template body: does the server store the EmailTemplate body verbatim?
+Local test lab only. Captured 2026-11-30 14:01 UTC. Target: EspoCRM 9.0.0 (commit edc39c2), http://localhost:8080.
+Admin Authorization header redacted; curl connection-noise lines filtered.
+
+################ POST /api/v1/EmailTemplate (admin)
+Request body (verbatim JSON; \n is a real newline in the stored string): {"name": "L8-store-probe", "isHtml": true, "subject": "L8", "body": "<p>L8 store marker</p><img src=x onerror\n=alert('L8store')>"}
+[curl] http_code=200 time_total=0.369046s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> POST /api/v1/EmailTemplate HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> Content-Type: application/json
+> Content-Length: 131
+> 
+* upload completely sent off: 131 bytes
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 14:01:51 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 14:01:51 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 504
+< Content-Type: application/json
+< 
+
+################ GET /api/v1/EmailTemplate/6b0d81cf865ec6110 (admin)
+[curl] http_code=200 time_total=0.362575s
+* using HTTP/1.x
+* Server auth using Basic with user 'admin'
+> GET /api/v1/EmailTemplate/6b0d81cf865ec6110 HTTP/1.1
+> Host: localhost:8080
+> Authorization: Basic [redacted]
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Mon, 30 Nov 2026 14:01:51 GMT
+< Server: Apache/2.4.62 (Debian)
+< X-App-Timestamp: 1795462682
+< Expires: 0
+< Last-Modified: Mon, 30 Nov 2026 14:01:52 GMT
+< Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0
+< Content-Length: 564
+< Content-Type: application/json
+< 
+
+################ Stored value
+id: 6b0d81cf865ec6110 | name: L8-store-probe | isHtml: True
+body (sent,   repr): "<p>L8 store marker</p><img src=x onerror\n=alert('L8store')>"
+body (stored, repr): "<p>L8 store marker</p><img src=x onerror\n=alert('L8store')>"
+byte-identical: True
+
+Result: the server applies no HTML sanitising to EmailTemplate.body; the client-side sanitizer is the only content control.

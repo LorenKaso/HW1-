@@ -1,0 +1,37 @@
+{
+  "finding": "L12",
+  "capturedUtc": "2026-11-30T13:48:33+00:00",
+  "target": "EspoCRM 9.0.0 (commit edc39c2), http://localhost:8080, local test lab",
+  "browser": "Microsoft Edge (headless) 157.0.4341.46",
+  "cspEnforced": true,
+  "bypassCSP": false,
+  "user": "admin",
+  "accountId": "6b0a296f97a2adb5d",
+  "noteId": "6b0d7e2d953bd2c8d",
+  "cspHeader": "script-src 'self' 'nonce-b5c5bb947d41449a27442b47c2d361d2' 'unsafe-eval' https://maps.googleapis.com; frame-ancestors 'self'",
+  "url": "http://localhost:8080/#Account/view/6b0a296f97a2adb5d",
+  "postNodeSelector": "[data-id=\"6b0d7e2d953bd2c8d\"] .stream-post-container .cell-post .complex-text",
+  "noteRowCounts": {
+    "img": [
+      "?entryPoint=avatar&size=small&id=6b04961c8d81deb9e&t=1796046509566"
+    ],
+    "imgOnerror": 0,
+    "script": 0
+  },
+  "postNodeOuterHTML": "<div class=\"complex-text\"><p>XSS test &lt;img src=x onerror=alert('L12')&gt; &lt;script&gt;alert(1)&lt;/script&gt;</p>\n</div>",
+  "postNodeTextContent": "XSS test <img src=x onerror=alert('L12')> <script>alert(1)</script>",
+  "postNodeInnerHTML": "<p>XSS test &lt;img src=x onerror=alert('L12')&gt; &lt;script&gt;alert(1)&lt;/script&gt;</p>",
+  "counts": {
+    "imgInPost": 0,
+    "imgOnerrorInPost": 0,
+    "scriptInPost": 0,
+    "imgOnerrorWholePage": 0,
+    "scriptContainingAlert1WholePage": 0
+  },
+  "dialogsFired": 0,
+  "dialogs": [],
+  "cspViolations": [],
+  "cspViolationCount": 0,
+  "consoleErrorsWarnings": [],
+  "screenshot": "L12-stream-render.png (the stream note element)"
+}
