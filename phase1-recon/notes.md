@@ -1,12 +1,5 @@
 # Phase 1 – Recon working notes (EspoCRM 9.0.0)
 
-> **Working notes, kept as a record of the process (last edited 2026-11-26).** The Phase 1 deliverable is
-> `Phase1_Section3_EspoCRM.pdf`. The "Initial view" column and the TODO list below date from before
-> Phases 2–5 and are not conclusions. Final classifications are in `phase5-verify/`. Two notes are
-> superseded: the GreenMail container was planned but not used (the deployment is `phase4-dast/compose.yaml`,
-> identical to the proposal), and the WebSocket topic sink (`Pusher.php:123`) is not a likely false positive
-> (Phase 5, L1).
-
 ## Version pinning
 - Tag `9.0.0` → annotated tag object `4e7f1692af2cdcf18cd917c14baedf43ec19ee41` (the hash in the proposal)
   → commit `edc39c229c67cfe2198bed98a229a3719aeb01b2` (2025-01-19). Report both; same code.
