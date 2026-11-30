@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Section 3 – Application Architecture and Attack Surface (EspoCRM 9.0.0)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+  :root {
+    --ink: #1a1f2b; --muted: #5b6472; --line: #d6dbe3; --soft: #f3f5f8;
+    --accent: #1f4e8c; --sql: #8a4b08; --xss: #8c1f4e; --os: #2f6b3a;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.42; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 2mm; color: var(--accent); }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.5px solid var(--line); color: var(--accent); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  .sub { color: var(--muted); margin-bottom: 4mm; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; }
+  code { background: var(--soft); padding: 0 2px; border-radius: 2px; }
+  .box { border: 1px solid var(--line); background: var(--soft); border-radius: 4px; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .box p:last-child { margin: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 8.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.3mm 1.8mm; vertical-align: top; text-align: left; }
+  th { background: #e8ecf2; font-weight: 600; }
+  tr { break-inside: avoid; }
+  td code { font-size: 8pt; word-break: break-word; }
+  .tag { display: inline-block; font-size: 7.6pt; font-weight: 600; padding: 0 4px; border-radius: 3px; color: #fff; white-space: nowrap; }
+  .t-sql { background: var(--sql); } .t-xss { background: var(--xss); } .t-os { background: var(--os); } .t-tpl { background: #5a3d8c; } .t-dom { background: #a3361a; }
+  .flow { border: 1px solid var(--line); border-radius: 4px; margin: 3.5mm 0; break-inside: avoid; }
+  .flow-h { background: #e8ecf2; padding: 1.6mm 3mm; font-weight: 600; font-size: 10pt; }
+  .flow table { margin: 0; border: 0; }
+  .flow td { border-left: 0; border-right: 0; }
+  .flow td:first-child { width: 31mm; font-weight: 600; color: var(--muted); }
+  .flow tr:last-child td { border-bottom: 0; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; } li { margin-bottom: 0.8mm; }
+  .note { font-size: 8.4pt; color: var(--muted); }
+  .pb { break-before: page; }
+  pre.ctx { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 7.9pt; background: var(--soft); border: 1px solid var(--line); padding: 3mm; border-radius: 4px; line-height: 1.35; }
+  figure { margin: 2mm 0 3mm; break-inside: avoid; }
+  figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 1mm; }
+</style>
+</head>
+<body>
+
+<h1>3. Application Architecture and Attack Surface</h1>
+<div class="sub">EspoCRM 9.0.0 · Phase 1 – Reconnaissance and Attack-Surface Identification · Injection and XSS only</div>
+
+<div class="box">
+  <p><b>Pinned version.</b> Tag <code>9.0.0</code> → commit <code>edc39c229c67cfe2198bed98a229a3719aeb01b2</code> (2025-01-19). The hash <code>4e7f1692af2c…</code> quoted in the selection proposal is the <i>annotated tag object</i> for the same tag, not a commit. Every file:line in this section refers to commit <code>edc39c2</code>. Link format for any location: <code>https://github.com/espocrm/espocrm/blob/edc39c229c67cfe2198bed98a229a3719aeb01b2/&lt;path&gt;#L&lt;line&gt;</code>.</p>
+  <p><b>Status of this section.</b> No finding here is called a vulnerability. Each source-to-sink flow marks an area to investigate in Phases 2–5. The paths and line numbers were checked against the source code at the pinned commit.</p>
+</div>
+
+<h2>3.0 Attack-surface summary</h2>
+<p>EspoCRM is a PHP back end that exposes a JSON REST API under <code>/api/v1/</code>, routed with Slim 4. All business data goes through EspoCRM's own ORM, which generates SQL text in <code>BaseQueryComposer</code>. The browser runs a single-page client (Backbone views with Handlebars templates) that builds almost all HTML on the client side. That split sets the two attack surfaces:</p>
+<ul>
+  <li><b>Injection (server side).</b> The list endpoint <code>GET /api/v1/{Entity}</code> accepts a structured search language: nested <code>where[]</code> items, <code>orderBy</code>, <code>textFilter</code> (LIKE or MySQL full-text <code>MATCH … AGAINST</code>), <code>select</code> and named filters. User input decides query <i>structure</i> as well as values. Values are escaped with <code>PDO::quote()</code> and concatenated into the SQL string. They are <b>not bound as prepared-statement parameters</b>, which corrects the architecture diagram in the selection proposal. Identifiers are protected by allow-lists (the attribute must exist in metadata, complex expressions are forbidden). Email templates are rendered on the server with the LightnCandy (Handlebars) engine, which adds a template-injection surface (F7). The only web-reachable OS command sinks are in the optional WebSocket daemon. No NoSQL, LDAP-query or XPath processing was found in the components in scope.</li>
+  <li><b>XSS (client side).</b> Handlebars <code>{{…}}</code> escapes output by default. The risk is in places that deliberately emit raw HTML: <code>{{{…}}}</code> together with <code>Handlebars.SafeString</code>. Three kinds of content are rendered as HTML on purpose: Markdown in Stream posts, WYSIWYG HTML in KB articles, emails and templates, and HTML bodies of inbound emails. Their protection depends on DOMPurify 2.5 and EspoCRM's own regex sanitizer (<code>moderateSanitizeHtml</code>), and on whether a string is changed <i>after</i> sanitization. Reflected XSS has little surface: the API answers JSON and the HTML error page encodes its message; the only server-rendered pages that echo request data are public entry points such as unsubscribe, which put JSON into an inline script (F10). The SPA router (<code>location.hash</code>) is the DOM-XSS source; one concrete route reaches an unescaped <code>{{{title}}}</code> (F8).</li>
+  <li><b>Who can attack.</b> The strongest case is an outside email sender, who needs no account (inbound email, flow F6). Next come ordinary logged-in users: Stream posts, KB articles, email templates and list filters (F1–F5, F7). F8 needs an admin victim to open a crafted link; F10 needs any victim to open a crafted public link. Admin-only inputs (entity and field labels) are listed for completeness. Their impact is lower because only an admin can write them.</li>
+</ul>
+
+<h2>3.1 Architecture diagram</h2>
+<figure>
+<svg viewBox="0 0 760 400" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif" font-size="10.5">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5361"/></marker>
+  </defs>
+  <!-- trust boundary: server -->
+  <rect x="250" y="18" width="500" height="372" rx="8" fill="none" stroke="#1f4e8c" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="262" y="34" fill="#1f4e8c" font-weight="600">Trust boundary: Docker Compose on localhost (server side)</text>
+  <!-- untrusted side label -->
+  <text x="12" y="34" fill="#8c1f4e" font-weight="600">Untrusted / client side</text>
+
+  <!-- Browser -->
+  <rect x="12" y="48" width="220" height="190" rx="6" fill="#fbeef3" stroke="#8c1f4e"/>
+  <text x="22" y="66" font-weight="700">Browser – EspoCRM SPA</text>
+  <text x="22" y="84">Router: location.hash → controller → view</text>
+  <text x="22" y="100">Backbone views + Handlebars 4.7</text>
+  <text x="34" y="114" fill="#5b6472">{{x}} escaped · {{{x}}} raw HTML</text>
+  <text x="22" y="130">Markdown: marked 4 → DOMPurify 2.5</text>
+  <text x="22" y="146">WYSIWYG: Summernote 0.8 editor</text>
+  <text x="34" y="160" fill="#5b6472">view: DOMPurify, or regex sanitizer</text>
+  <text x="34" y="174" fill="#5b6472">(templates, edit mode)</text>
+  <text x="22" y="190">Email body: same-origin iframe</text>
+  <text x="22" y="206" fill="#8c1f4e" font-weight="600">XSS sinks: DOM insertion of HTML</text>
+  <text x="22" y="222" fill="#5b6472">(stored · reflected · DOM-based)</text>
+
+  <!-- External sender -->
+  <rect x="12" y="268" width="220" height="62" rx="6" fill="#fbeef3" stroke="#8c1f4e"/>
+  <text x="22" y="288" font-weight="700">Outside email sender</text>
+  <text x="22" y="304">No account needed</text>
+  <text x="22" y="320">Controls subject, body, From name</text>
+
+  <!-- API -->
+  <rect x="268" y="48" width="230" height="130" rx="6" fill="#eef3fb" stroke="#1f4e8c"/>
+  <text x="278" y="66" font-weight="700">PHP REST API  /api/v1/</text>
+  <text x="278" y="84">Apache + Slim 4 routing</text>
+  <text x="278" y="100">Controllers → Record services</text>
+  <text x="278" y="116">SearchParamsFetcher:</text>
+  <text x="290" y="130" fill="#5b6472">where, orderBy, textFilter, q,</text>
+  <text x="290" y="144" fill="#5b6472">select, primaryFilter, boolFilterList</text>
+  <text x="278" y="162">JSON bodies: post, body, name, …</text>
+
+  <!-- Select builder / ORM -->
+  <rect x="520" y="48" width="220" height="130" rx="6" fill="#fbf3e9" stroke="#8a4b08"/>
+  <text x="530" y="66" font-weight="700">Select Builder + ORM</text>
+  <text x="530" y="84">Where Checker / Converter</text>
+  <text x="530" y="100">Order Applier · Text/Full-text</text>
+  <text x="530" y="116">BaseQueryComposer → SQL text</text>
+  <text x="542" y="130" fill="#5b6472">values: PDO::quote()</text>
+  <text x="542" y="144" fill="#5b6472">identifiers: allow-list</text>
+  <text x="530" y="162" fill="#8a4b08" font-weight="600">SQLi sink: SQL composition</text>
+
+  <!-- Htmlizer -->
+  <rect x="268" y="200" width="230" height="70" rx="6" fill="#f3eefb" stroke="#5a3d8c"/>
+  <text x="278" y="218" font-weight="700">Email-template processor</text>
+  <text x="278" y="234">Placeholders {Entity.field} + Htmlizer</text>
+  <text x="278" y="250">(LightnCandy / Handlebars, PHP)</text>
+  <text x="278" y="264" fill="#5a3d8c" font-weight="600">Template evaluation sink (SSTI)</text>
+
+  <!-- Importer -->
+  <rect x="268" y="290" width="230" height="56" rx="6" fill="#eef3fb" stroke="#1f4e8c"/>
+  <text x="278" y="308" font-weight="700">Email import job (IMAP)</text>
+  <text x="278" y="324">DefaultImporter → Email entity</text>
+  <text x="278" y="338" fill="#5b6472">stored raw, rendered by client</text>
+
+  <!-- WebSocket -->
+  <rect x="520" y="290" width="220" height="56" rx="6" fill="#edf6ef" stroke="#2f6b3a"/>
+  <text x="530" y="308" font-weight="700">WebSocket daemon (optional)</text>
+  <text x="530" y="324">Pusher.php → shell_exec(php …)</text>
+  <text x="530" y="338" fill="#2f6b3a" font-weight="600">OS-command sink (off by default)</text>
+
+  <!-- DB -->
+  <rect x="520" y="200" width="220" height="70" rx="6" fill="#f4f5f7" stroke="#5b6472"/>
+  <text x="530" y="218" font-weight="700">MariaDB 10.11</text>
+  <text x="530" y="234">Records, Note (stream), Email,</text>
+  <text x="530" y="250">KnowledgeBaseArticle, EmailTemplate</text>
+  <text x="530" y="264" fill="#5b6472">stores raw user HTML/Markdown</text>
+
+  <!-- arrows -->
+  <line x1="232" y1="90" x2="266" y2="90" stroke="#4a5361" marker-end="url(#a)"/>
+  <text x="236" y="84" font-size="9" fill="#4a5361">JSON</text>
+  <line x1="266" y1="140" x2="234" y2="140" stroke="#4a5361" marker-end="url(#a)"/>
+  <text x="236" y="154" font-size="9" fill="#4a5361">data</text>
+  <line x1="498" y1="100" x2="518" y2="100" stroke="#4a5361" marker-end="url(#a)"/>
+  <line x1="630" y1="178" x2="630" y2="198" stroke="#4a5361" marker-end="url(#a)"/>
+  <text x="636" y="192" font-size="9" fill="#4a5361">SQL</text>
+  <line x1="383" y1="178" x2="383" y2="198" stroke="#4a5361" marker-end="url(#a)"/>
+  <line x1="498" y1="318" x2="560" y2="272" stroke="#4a5361" marker-end="url(#a)"/>
+  <line x1="232" y1="300" x2="266" y2="312" stroke="#4a5361" marker-end="url(#a)"/>
+  <text x="234" y="296" font-size="9" fill="#4a5361">SMTP→IMAP</text>
+  <path d="M232,226 H243 V364 H630 V349" fill="none" stroke="#4a5361" stroke-dasharray="3 3" marker-end="url(#a)"/>
+  <text x="300" y="380" font-size="9" fill="#4a5361">ws://…?authToken=&amp;userId=  (WebSocket, only when useWebSocket = true)</text>
+</svg>
+<figcaption>Figure 3.1 – EspoCRM 9.0.0 as deployed. Dashed box: trust boundary. Coloured labels: sink families examined in this assignment (SQL composition, template rendering, OS command, HTML/DOM insertion).</figcaption>
+</figure>
+
+<h3>Technology stack (from <code>composer.json</code> / <code>package.json</code> at edc39c2)</h3>
+<table>
+<tr><th style="width:30%">Component</th><th>Technology / version</th></tr>
+<tr><td>Language / runtime</td><td>PHP server side (<code>composer.json</code> requires ≥ 8.2, &lt; 8.5; the exact version in the image is confirmed with <code>docker compose exec espocrm php -v</code> and recorded in §2.2); JavaScript (ES modules) client side</td></tr>
+<tr><td>Web framework / routing</td><td>Slim 4.14 (API routing), EspoCRM core DI container, controllers → Record services</td></tr>
+<tr><td>Database</td><td>MariaDB 10.11 (MySQL dialect) through EspoCRM ORM (<code>application/Espo/ORM</code>); Doctrine DBAL 3.9 used for schema only</td></tr>
+<tr><td>Web server</td><td>Apache (official image <code>espocrm/espocrm:9.0.0-apache</code>)</td></tr>
+<tr><td>Front end</td><td>Backbone 1.x, jQuery 3.7, Handlebars 4.7, marked 4.0, DOMPurify 2.5.6, Summernote 0.8.20 (WYSIWYG)</td></tr>
+<tr><td>Server-side templating</td><td>LightnCandy (EspoCRM fork <code>dev-espo#v1.2.5e</code>) via <code>Core/Htmlizer/Htmlizer.php</code> – email and PDF templates</td></tr>
+<tr><td>Mail</td><td>laminas-mail (IMAP fetch → <code>Core/Mail/Importer/DefaultImporter.php</code>)</td></tr>
+<tr><td>Real-time (optional)</td><td>Ratchet 0.4 WebSocket daemon (<code>Core/WebSocket/Pusher.php</code>), disabled by default</td></tr>
+<tr><td>Install / run</td><td><code>docker compose up -d</code> using <code>docker/docker-compose.yml</code> (MariaDB 10.11 + EspoCRM 9.0.0-apache, bound to 127.0.0.1:8080). <b>Local change vs. the approved proposal:</b> a GreenMail container (SMTP 3025 / IMAP 3143) was added for the inbound-mail tests; this is recorded in §2.3.</td></tr>
+</table>
+
+<h3>Relevant components and endpoints</h3>
+<table>
+<tr><th style="width:24%">Component (from proposal)</th><th style="width:36%">Endpoints / entry points</th><th>Main server / client code</th></tr>
+<tr><td>1. Search and filtering</td><td><code>GET /api/v1/{Entity}</code> (list), <code>GET /api/v1/GlobalSearch?q=</code></td><td><code>Core/Record/SearchParamsFetcher.php</code>, <code>Core/Select/Where/*</code>, <code>Core/Select/Order/*</code>, <code>Core/Select/Text/*</code>, <code>Tools/GlobalSearch/Service.php</code>, <code>ORM/QueryComposer/BaseQueryComposer.php</code></td></tr>
+<tr><td>2. Stream</td><td><code>POST /api/v1/Note</code>, <code>GET /api/v1/{Entity}/{id}/stream</code>, <code>GET /api/v1/Stream</code></td><td><code>Controllers/Stream.php</code>, <code>Tools/Stream/*</code>; client <code>views/stream/notes/post.js</code>, <code>views/stream/fields/post.js</code></td></tr>
+<tr><td>3. Knowledge Base</td><td><code>POST/PUT /api/v1/KnowledgeBaseArticle</code></td><td>entityDefs <code>KnowledgeBaseArticle.json</code> (body = wysiwyg); client <code>views/fields/wysiwyg.js</code></td></tr>
+<tr><td>4. Emails and templates</td><td>IMAP import job; <code>POST /api/v1/EmailTemplate</code>, <code>POST /api/v1/EmailTemplate/{id}/prepare</code></td><td><code>Core/Mail/Importer/DefaultImporter.php</code>, <code>Tools/EmailTemplate/Processor.php</code>, <code>Formatter.php</code>, <code>Core/Htmlizer/Htmlizer.php</code>; client <code>views/email/fields/body.js</code>, <code>views/email-template/fields/body.js</code></td></tr>
+<tr><td>5. Admin settings and custom fields</td><td><code>POST /api/v1/EntityManager/action/createEntity</code>, <code>POST/PUT /api/v1/Admin/fieldManager/{scope}</code></td><td><code>Controllers/EntityManager.php</code>, <code>Tools/FieldManager/FieldManager.php</code>; client <code>views/admin/link-manager/index.js</code></td></tr>
+<tr><td>(cross-cutting) SPA router</td><td><code>http://localhost:8080/#{Controller}/{action}/{options}</code>, e.g. <code>#Admin/templateManager/name=…</code></td><td>client <code>router.js</code>, <code>controllers/admin.js</code>, <code>views/admin/template-manager/*</code></td></tr>
+<tr><td>(cross-cutting) WebSocket</td><td><code>ws://host:8080/?authToken=…&amp;userId=…</code> (only if enabled)</td><td><code>Core/WebSocket/Pusher.php</code></td></tr>
+<tr><td>(cross-cutting) Public entry points</td><td><code>GET /?entryPoint=unsubscribe&amp;id=…</code> (or <code>&amp;emailAddress=…&amp;hash=…</code>), also <code>confirmOptIn</code>, <code>eventConfirmation</code> – no login required (<code>NoAuth</code>)</td><td><code>Modules/Crm/EntryPoints/Unsubscribe.php</code>, <code>Core/Utils/Client/ActionRenderer.php</code>, <code>Core/Utils/ClientManager.php</code>, <code>html/main.html</code></td></tr>
+</table>
+
+<h2 class="pb">3.2 User-controlled inputs</h2>
+<p class="note">Paths are relative to <code>application/Espo/</code> (server) or <code>client/src/</code> (client) unless written in full. 15 inputs across the five components plus the cross-cutting entry points (router, WebSocket, public entry points).</p>
+<table>
+<tr><th style="width:3%">#</th><th style="width:17%">Input</th><th style="width:13%">Source</th><th style="width:21%">Component / endpoint</th><th>How it is processed (read at)</th></tr>
+<tr><td>1</td><td><code>where[]</code> / <code>whereGroup</code> (type, attribute, value; nested)</td><td>HTTP query (array)</td><td><code>GET /api/v1/{Entity}</code></td><td>Read at <code>Core/Record/SearchParamsFetcher.php:105</code>; validated by <code>Core/Select/Where/Checker.php:101-160</code>; converted to ORM where-clause in <code>ItemGeneralConverter.php:78</code>; composed into SQL <code>WHERE</code> in <code>ORM/QueryComposer/BaseQueryComposer.php:2502</code></td></tr>
+<tr><td>2</td><td><code>orderBy</code> / <code>sortBy</code>, <code>order</code> / <code>asc</code></td><td>HTTP query</td><td><code>GET /api/v1/{Entity}</code></td><td><code>SearchParamsFetcher.php:130-142</code> → <code>Core/Select/Order/Applier.php:57</code> → SQL <code>ORDER BY</code> (column identifier + direction) in <code>BaseQueryComposer.php:2161-2251</code></td></tr>
+<tr><td>3</td><td><code>textFilter</code></td><td>HTTP query</td><td>List search box (all entity lists)</td><td><code>SearchParamsFetcher.php:151</code> → <code>Core/Select/Text/Applier.php:66</code>; <code>*</code>→<code>%</code> at L197; becomes <code>LIKE</code> on text fields, or full-text <code>MATCH … AGAINST</code></td></tr>
+<tr><td>4</td><td><code>q</code></td><td>HTTP query</td><td>Quick search / <code>GET /api/v1/GlobalSearch</code></td><td><code>SearchParamsFetcher.php:145-148</code>, wildcard handling <code>:229-252</code>; global search passes it on as a text filter (<code>Tools/GlobalSearch/Service.php:157</code>); full-text string cleaned in <code>Core/Select/Text/FullTextSearch/DefaultDataComposer.php:121-158</code></td></tr>
+<tr><td>5</td><td><code>select</code> / <code>attributeSelect</code></td><td>HTTP query</td><td><code>GET /api/v1/{Entity}</code></td><td><code>SearchParamsFetcher.php:167-170</code> (<code>explode(',')</code>) → list of columns in <code>SELECT</code></td></tr>
+<tr><td>6</td><td><code>primaryFilter</code>, <code>boolFilterList[]</code></td><td>HTTP query</td><td><code>GET /api/v1/{Entity}</code></td><td><code>SearchParamsFetcher.php:155-160</code> → resolved to a <i>named</i> filter class (preset query parts)</td></tr>
+<tr><td>7</td><td>Stream <code>after</code>, <code>filter</code>, <code>skipOwn</code>, <code>beforeNumber</code></td><td>HTTP query</td><td><code>GET /api/v1/{Entity}/{id}/stream</code>, <code>GET /api/v1/Stream</code></td><td><code>Controllers/Stream.php:167-201</code>: <code>after</code> (<code>:167</code>) → where-item <code>AFTER</code> on <code>createdAt</code>; <code>beforeNumber</code> (<code>:190</code>) → where-item <code>LESS_THAN</code> on <code>number</code> (same <code>WHERE</code> path as F1); <code>skipOwn</code> (<code>:186</code>) → bool filter; <code>filter</code> (<code>:168</code>) → primary filter, compared with <code>'posts'</code> in <code>Tools/Stream/UserRecordService.php:337, 362</code></td></tr>
+<tr><td>8</td><td>Stream post text (<code>post</code>)</td><td>JSON body</td><td><code>POST /api/v1/Note</code></td><td>Read at <code>Core/Controllers/RecordBase.php:173-180</code> (<code>postActionCreate</code> → <code>getParsedBody()</code>); field defined in <code>Resources/metadata/entityDefs/Note.json:3</code>. Stored in <code>note.post</code>; rendered for other users as Markdown → HTML by <code>views/stream/fields/post.js:47-105</code> + <code>view-helper.js:702-730</code>. <i>Not an input:</i> <code>data.mentions</code> – the server deletes and rebuilds it from the post text (<code>Tools/Notification/NoteMentionHookProcessor.php:72-88</code>); mention names come from User records.</td></tr>
+<tr><td>9</td><td>KB article <code>body</code> (HTML)</td><td>JSON body</td><td><code>POST/PUT /api/v1/KnowledgeBaseArticle</code></td><td>Read at <code>RecordBase.php:173-180</code> (<code>postActionCreate</code> → <code>getParsedBody()</code>) and in <code>putActionUpdate</code> (<code>:209</code>), body read at <code>:217</code>; field type <code>wysiwyg</code> (<code>Modules/Crm/Resources/metadata/entityDefs/KnowledgeBaseArticle.json:102-103</code>). Stored as HTML; displayed with <code>views/fields/wysiwyg.js</code> (no iframe)</td></tr>
+<tr><td>10</td><td>Inbound email subject, body (HTML), From name</td><td>External data (SMTP → IMAP)</td><td>Email import job / group email account</td><td><code>Core/Mail/Importer/DefaultImporter.php:93-103</code> stores subject as <code>name</code> and body raw; client displays list rows and <code>views/email/fields/body.js</code> (iframe)</td></tr>
+<tr><td>11</td><td>Email-template <code>subject</code> / <code>body</code> with <code>{Entity.field}</code> placeholders and <code>{{handlebars}}</code></td><td>JSON body</td><td><code>POST /api/v1/EmailTemplate</code>, use: <code>…/EmailTemplate/{id}/prepare</code></td><td>Rendered on the server: <code>Tools/EmailTemplate/Processor.php:164-178</code> (Htmlizer) and <code>:222-227</code> (placeholders), with record values from <code>Formatter.php:53-127</code></td></tr>
+<tr><td>12</td><td>Entity labels (<code>labelSingular/Plural</code>), field <code>label</code>, enum option labels</td><td>JSON body (admin)</td><td><code>EntityManager/action/createEntity</code>, Field Manager</td><td>Entity labels are stored without encoding on create (<code>Controllers/EntityManager.php:86-87</code>) <i>and</i> on update (<code>postActionUpdateEntity</code> <code>:149-167</code>); only <i>link</i> labels are encoded (<code>postActionCreateLink</code>, <code>:228-235</code>). Field label: <code>Tools/FieldManager/FieldManager.php:238, 595-604</code>, stored in language files. Rendered in forms, lists and filters, and in one place through <code>.html()</code> (<code>views/admin/link-manager/index.js:289-291</code>)</td></tr>
+<tr><td>13</td><td><code>location.hash</code> (route + options)</td><td>Browser URL (attacker-crafted link)</td><td>SPA router</td><td><code>Backbone.history</code> matches the hash against the route table <code>router.js:104-138</code> (route params URL-decoded by Backbone – to confirm in the browser); <code>:controller/:action/:options</code> → <code>_action()</code> <code>:536-537</code> → <code>_parseOptionsParams()</code> <code>:453-476</code> (splits on <code>&amp;</code> and <code>=</code>, no validation) → controller action options. (<code>:240-243</code> is only a <code>hashchange</code> listener for back-navigation.)</td></tr>
+<tr><td>14</td><td>WebSocket <code>authToken</code>, <code>userId</code>, topic id</td><td>WS query string / subscribe message</td><td>WebSocket daemon (when enabled)</td><td><code>Core/WebSocket/Pusher.php:381-390</code> (token cleaned), passed to <code>shell_exec</code> at <code>:414</code> before the user is authenticated; topic (only after the connection is bound to a user, <code>:110</code>) → <code>:243-277</code> → <code>shell_exec</code> at <code>:123</code></td></tr>
+<tr><td>15</td><td>Public entry-point parameters: <code>id</code>, <code>emailAddress</code>, <code>hash</code> (unsubscribe); similar in <code>confirmOptIn</code>, <code>eventConfirmation</code></td><td>HTTP query (unauthenticated)</td><td><code>GET /?entryPoint=unsubscribe</code></td><td>Read at <code>Modules/Crm/EntryPoints/Unsubscribe.php:61-63</code>; validated against the database (<code>Modules/Crm/Tools/MassEmail/UnsubscribeService.php:290-313</code>, <code>:273-288</code>); passed as <code>actionData</code> to <code>ActionRenderer</code>, JSON-encoded (<code>ActionRenderer.php:79</code>) and written into an inline <code>&lt;script&gt;</code> of a server-rendered HTML page (flow F10)</td></tr>
+</table>
+<p class="note"><b>Removed after review</b> (they add no investigable flow): attachment <code>name</code> (no raw-HTML sink was traced; shown like any escaped varchar); record field values inserted into email templates (their only path, placeholders inserted into outgoing email, was too weak to keep); <code>applicationName</code> (it reaches the page only through jQuery <code>.text()</code> on <code>&lt;title&gt;</code>, <code>client/src/page-title.js:102</code> and <code>controllers/base.js:163</code>, which is a text sink, so markup in it is never parsed).</p>
+
+<h2 class="pb">3.3 Source-to-sink analysis</h2>
+<p>Ten candidate flows: three SQL injection (F1–F3), three stored XSS (F4–F6), one server-side template injection (F7), one DOM-based XSS (F8), one OS command injection (F9) and one reflected XSS (F10). Existing controls are recorded in detail because Phase 5 has to judge whether they are enough. A flow is a place to investigate, not a claim: some flows have strong existing controls, and their outcome is left to Phases 2–5.</p>
+<div class="flow"><div class="flow-h"><span class="tag t-sql">SQLi</span> F1 – Structured <code>where[]</code> filter → SQL <code>WHERE</code></div><table>
+<tr><td>Source</td><td><code>Core/Record/SearchParamsFetcher.php:105</code> – <code>$queryParams['whereGroup'] ?? $queryParams['where']</code> (any array shape; also JSON <code>searchParams</code> at <code>:90</code>)</td></tr>
+<tr><td>Processing</td><td><code>Core/Select/Where/Applier.php:51-72</code> → <code>Where/Checker.php:101-160</code> → <code>Where/ItemGeneralConverter.php:78-349</code> (maps <code>type</code> to an ORM operator, e.g. <code>processLike</code> <code>:659</code>, <code>processExpression</code> <code>:642</code>)</td></tr>
+<tr><td>Sink</td><td><code>ORM/QueryComposer/BaseQueryComposer.php:2502</code> <code>getWherePartItem()</code>; value part <code>:2655</code>, <code>:2697</code> → <code>quote()</code> <code>:2277-2296</code></td></tr>
+<tr><td>Existing controls</td><td>(a) The API list <code>find()</code> applies <code>withStrictAccessControl()</code> (<code>Core/Record/Service.php:836</code>), which calls <code>withComplexExpressionsForbidden()</code> (<code>Core/Select/SelectBuilder.php:217-224</code>); the Checker then rejects sub-query types (<code>Where/Checker.php:110-113</code>) and complex-expression attributes (<code>:116-119</code>). (The other call at <code>Service.php:1016</code> is the <code>skipAcl</code> branch of <code>findLinked()</code>, which also forbids complex expressions.) (b) Attribute / relation must exist on the entity (<code>:144-160</code>) and the link must be allowed by ACL (<code>:167-187</code>). (c) Unknown <code>type</code> → <code>BadRequest</code> (<code>ItemGeneralConverter.php:349</code>). (d) Values: <code>is_int/is_float/is_bool</code> are emitted literally, everything else goes through <code>PDO::quote()</code>. This is escaping, not parameter binding.</td></tr>
+<tr><td>Why investigate</td><td>The client controls query <i>structure</i> (nesting, operators, attribute names), not only values. Safety depends on the forbid flag being set on <i>every</i> path that accepts <code>where</code> (record list, related lists, stream, export, mass-update, global search) and on <code>PDO::quote</code> handling every value type (arrays inside <code>IN</code>, dates, booleans as strings).</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-sql">SQLi</span> F2 – <code>orderBy</code> / <code>order</code> → SQL <code>ORDER BY</code></div><table>
+<tr><td>Source</td><td><code>SearchParamsFetcher.php:130-142</code> (<code>orderBy</code>/<code>sortBy</code>; <code>order</code> upper-cased, or derived from <code>asc</code>)</td></tr>
+<tr><td>Processing</td><td><code>Core/Select/Order/Applier.php:57-90</code> → <code>applyOrder()</code> <code>:127-200</code></td></tr>
+<tr><td>Sink</td><td><code>BaseQueryComposer.php:2161</code> <code>getOrderExpressionPart()</code> and <code>:2251</code> <code>getOrderPart()</code></td></tr>
+<tr><td>Existing controls</td><td>Values containing <code>.</code> or <code>:</code> rejected (<code>Applier.php:67-74</code>); per-field order-disabled check (<code>:76-78</code>); attribute must exist (<code>:173-175</code>). In the composer, the direction is limited to <code>ASC</code>/<code>DESC</code> (<code>:2216-2219</code>), and the <code>LIST:</code> special syntax (<code>:2198-2208</code>) needs a <code>:</code>, which the Applier blocks.</td></tr>
+<tr><td>Why investigate</td><td>Column identifiers cannot be parameterized, so this is a classic SQLi location. Need to confirm that no other caller reaches the composer's <code>LIST:</code>/expression branch with user input (e.g. <code>sortBy</code> alias, related-list or kanban endpoints). Initial assessment: the attribute allow-list and the fixed <code>ASC</code>/<code>DESC</code> direction appear to restrict SQL injection. Further verification is needed to confirm that these protections apply on all reachable execution paths.</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-sql">SQLi</span> F3 – <code>textFilter</code> / <code>q</code> → <code>LIKE</code> and <code>MATCH … AGAINST (… IN BOOLEAN MODE)</code></div><table>
+<tr><td>Source</td><td><code>SearchParamsFetcher.php:145-152</code> (<code>q</code>, <code>textFilter</code>); global search <code>Tools/GlobalSearch/Service.php:67, 157</code></td></tr>
+<tr><td>Processing</td><td><code>Core/Select/Text/Applier.php:66-90</code>; full-text string cleaned in <code>FullTextSearch/DefaultDataComposer.php:121-158</code> (<code>prepareFilter</code>); LIKE path replaces <code>*</code>→<code>%</code> (<code>Text/Applier.php:197</code>)</td></tr>
+<tr><td>Sink</td><td><code>BaseQueryComposer.php:905-915</code> builds <code>MATCH (cols) AGAINST (&lt;quoted&gt; IN BOOLEAN MODE)</code>; LIKE via operator map <code>:141</code></td></tr>
+<tr><td>Existing controls</td><td>The search string is a <i>value</i> passed through <code>quote()</code>. <code>prepareFilter</code> removes <code>( )</code>, collapses <code>**</code>, and strips dangling or combined <code>+ - *</code> operators. Only the function names <code>MATCH_BOOLEAN</code>/<code>MATCH_NATURAL_LANGUAGE</code> are allowed (<code>Functions.php:142-143</code>).</td></tr>
+<tr><td>Why investigate</td><td>Free text with its own mini-syntax (boolean-mode operators, quotes, <code>@</code> distance, wildcards). SQL-string escaping is not the same thing as full-text-syntax escaping. Investigate whether crafted input can escape the intended SQL value context and alter the SQL query structure. Wildcard (<code>%</code>/<code>_</code> in LIKE) and full-text operator manipulation may affect search semantics but does not, by itself, establish SQL injection; such behaviour is recorded only as a side observation. SQL errors should be investigated as potential evidence, not proof, of injection (e.g. a malformed boolean-mode string can make the full-text parser fail even when the value is correctly quoted).</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-xss">Stored XSS</span> F4 – Stream post (Markdown + mentions) → HTML in other users' stream</div><table>
+<tr><td>Source</td><td><code>POST /api/v1/Note</code> JSON <code>post</code>, read at <code>Core/Controllers/RecordBase.php:173-180</code> (any logged-in user with stream access); stored without server-side HTML sanitization. <code>data.mentions</code> is rebuilt on the server from the post text (<code>Tools/Notification/NoteMentionHookProcessor.php:72-88</code>), so mention names come from User records, not from the request.</td></tr>
+<tr><td>Processing</td><td><code>client/src/views/stream/fields/post.js:47-105</code>: mention names (User record names) are inserted into Markdown as <code>[${name}](#User/view/${id})</code> (<code>:70</code>) → <code>view-helper.js:702</code> <code>transformMarkdownText()</code>: escapes <code>&lt;</code> (<code>:707</code>), <code>marked.parse</code> (<code>:715-716</code>), <code>DOMPurify.sanitize</code> (<code>:718</code>), <b>then</b> regex rewrites of <code>&lt;a href=</code> and <code>mailto:</code> links (<code>:720-727</code>); back in <code>post.js:77-105</code>, the output is re-parsed with <code>DOMParser</code>, avatar HTML is added, and the result is serialized with <code>innerHTML</code></td></tr>
+<tr><td>Sink</td><td><code>client/res/templates/fields/text/detail.tpl:6</code> – <code>{{{htmlValue}}}</code> (raw insertion of a <code>SafeString</code>)</td></tr>
+<tr><td>Existing controls</td><td>DOMPurify 2.5.6 with default config plus hooks (<code>view-helper.js:66-93</code>: forces <code>rel=noopener</code>, keeps <code>target</code>); <code>&lt;</code> escaped before Markdown parsing; server-side rebuild of <code>data.mentions</code>.</td></tr>
+<tr><td>Why investigate</td><td>Content from one user is shown to many. The string is changed <i>after</i> sanitization (regex link rewriting, DOM re-serialization), which can bring back mutation-XSS. A user's display name ends up inside Markdown link text, so check whether a user can set a name that changes the Markdown structure.</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-xss">Stored XSS</span> F5 – Knowledge Base article body (WYSIWYG HTML) → detail view</div><table>
+<tr><td>Source</td><td><code>POST/PUT /api/v1/KnowledgeBaseArticle</code> JSON <code>body</code> (field type <code>wysiwyg</code>, <code>Modules/Crm/Resources/metadata/entityDefs/KnowledgeBaseArticle.json:102-103</code>)</td></tr>
+<tr><td>Processing</td><td><code>client/src/views/fields/wysiwyg.js:270-300</code>: <code>getValueForDisplay()</code> → <code>sanitizeHtml()</code> → <code>getHelper().sanitizeHtml()</code> = <code>DOMPurify.sanitize</code> (<code>view-helper.js:777-778</code>); if <code>htmlPurificationDisabled</code> is set (<code>wysiwyg.js:84, 290-291</code>), the regex <code>moderateSanitizeHtml</code> is used instead</td></tr>
+<tr><td>Sink</td><td><code>client/res/templates/fields/wysiwyg/detail.tpl</code> – <code>&lt;div class="html-container"&gt;{{{value}}}&lt;/div&gt;</code> (KB uses <code>useIframe = false</code>, <code>wysiwyg.js:88</code>)</td></tr>
+<tr><td>Existing controls</td><td>DOMPurify on display; also applied twice in edit mode (<code>:296-299</code>). No server-side sanitization found (no HTMLPurifier/strip_tags in the save path).</td></tr>
+<tr><td>Why investigate</td><td>HTML is allowed on purpose, so the question is sanitizer quality and configuration (DOMPurify 2.x version, custom hooks, any entity/field where <code>htmlPurificationDisabled</code> is enabled). KB articles can also be published to portals (another audience).</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-xss">Stored XSS</span> F6 – Inbound email HTML body → email detail view (same-origin iframe)</div><table>
+<tr><td>Source</td><td>Message from an <b>unauthenticated outside sender</b>, fetched over IMAP; <code>Core/Mail/Importer/DefaultImporter.php:93</code> <code>import()</code>, subject → <code>name</code> <code>:103</code>, body stored raw</td></tr>
+<tr><td>Processing</td><td>Email entity → API → client. Body: <code>client/src/views/email/fields/body.js:33</code> (<code>useIframe = true</code>, also <code>entityDefs/Email.json:356</code>) → <code>wysiwyg.js:355-420</code> writes the sanitized HTML into the iframe document.</td></tr>
+<tr><td>Sink</td><td>(a) Same-origin <code>&lt;iframe class="wysiwyg"&gt;</code> document (<code>templates/fields/wysiwyg/detail.tpl</code>), which has <b>no <code>sandbox</code> attribute</b>.</td></tr>
+<tr><td>Existing controls</td><td>DOMPurify before writing into the iframe; <code>Entities/Email.php:236</code> uses <code>strip_tags</code> only for the plain-text version.</td></tr>
+<tr><td>Why investigate</td><td>The attacker needs no account. Without <code>sandbox</code>, a same-origin iframe gives any script that survives the same privileges as the app. The same message also carries a subject and a From name, which are shown in list rows, popup notifications and the stream. They are extra sources to check in later phases; no unsafe sink for them has been located (standard list cells use escaped Handlebars <code>{{…}}</code>).</td></tr>
+</table></div>
+
+
+<div class="flow"><div class="flow-h"><span class="tag t-tpl">Template inj.</span> F7 – Email template body → server-side template engine (LightnCandy)</div><table>
+<tr><td>Source</td><td><code>EmailTemplate.body</code> / <code>subject</code> written by the template author (<code>POST/PUT /api/v1/EmailTemplate</code>, read at <code>Core/Controllers/RecordBase.php:173-180</code> / <code>putActionUpdate</code> <code>:209</code>). Same pattern for PDF templates (<code>Template.body</code>).</td></tr>
+<tr><td>Processing</td><td>Server: when the template is used, <code>Tools/EmailTemplate/Processor.php:164-178</code> passes a body containing <code>{{…}}</code> to <code>Htmlizer::render()</code> (<code>Core/Htmlizer/Htmlizer.php:100-128</code>; <code>LightnCandy::compile</code> with <code>FLAG_HANDLEBARSJS</code> <code>:113-115</code>; helpers returning <code>SafeString</code> <code>:599-804</code>).</td></tr>
+<tr><td>Sink</td><td>LightnCandy compilation and rendering on the server (<code>Htmlizer.php:113-128</code>).</td></tr>
+<tr><td>Existing controls</td><td>LightnCandy escapes <code>{{x}}</code> by default; only registered helpers can be called (<code>Htmlizer.php:529-872</code>).</td></tr>
+<tr><td>Why investigate</td><td>User-written templates are compiled on the server, so check which helpers are exposed and whether template syntax can reach data or code outside the record (server-side template injection). Attack conditions: the attacker must be able to modify a template that is subsequently rendered by the server. The investigation must determine whether the available template expressions and registered helpers allow unintended operations or access beyond the template author's intended privileges. Template compilation alone does not establish a vulnerability.</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-dom">DOM XSS</span> F8 – <code>location.hash</code> → Template Manager title → <code>{{{title}}}</code></div><table>
+<tr><td>Source</td><td>URL fragment, e.g. <code>#Admin/templateManager/name=&lt;value&gt;</code>. <code>Backbone.history</code> matches it against the route table in <code>client/src/router.js:104-138</code> (route <code>:controller/:action/:options</code>); Backbone URL-decodes route parameters (per Backbone 1.x source – to confirm in the browser).</td></tr>
+<tr><td>Processing</td><td><code>router.js:536-537</code> <code>_action()</code> → <code>_parseOptionsParams()</code> <code>:453-476</code> (splits on <code>&amp;</code> and <code>=</code>, no validation) → <code>controllers/admin.js:275-278</code> <code>actionTemplateManager({name})</code> → <code>views/admin/template-manager/index.js:96-100</code> (<code>selectTemplate(this.options.name)</code>) → <code>views/admin/template-manager/edit.js:72</code> (<code>this.fullName = this.options.name</code>, split on <code>_</code> at <code>:77-82</code>) → <code>:86</code> <code>this.title = this.translate(this.name, 'templates', 'Admin')</code>. <code>translate()</code> falls back to the <i>key itself</i> when no translation exists (<code>language.js:105-106</code>, via the Global fallback at <code>:126-128</code>).</td></tr>
+<tr><td>Sink</td><td><code>client/res/templates/admin/template-manager/edit.tpl:2</code> – <code>&lt;h4&gt;{{{title}}}&lt;/h4&gt;</code> (unescaped)</td></tr>
+<tr><td>Existing controls</td><td>None on the value itself. Constraints on exploitation: <code>_parseOptionsParams</code> cuts the value at the first <code>=</code> or <code>&amp;</code>, and <code>_</code> splits the name, so the payload cannot contain those characters directly; the edit view waits for <code>TemplateManager/action/getTemplate</code> (<code>edit.js:93-128</code>) before rendering, so an unknown template name may stop the render; the route is in the Admin area, so the victim must be an admin who opens the link.</td></tr>
+<tr><td>Why investigate</td><td>A concrete path from an attacker-crafted link to raw HTML insertion. Phase 4/5 must test, in a browser, whether a payload survives the character constraints and whether the view renders for an unknown name. The general pattern (router option → <code>.html()</code> / <code>{{{…}}}</code>) also applies to other views and is worth a grep in Phase 2. ZAP's standard scan does not exercise hash fragments well, so this mainly tests the LLM and manual testing.</td></tr>
+</table></div>
+
+<div class="flow"><div class="flow-h"><span class="tag t-os">OS command</span> F9 – WebSocket <code>authToken</code> / topic → <code>shell_exec</code></div><table>
+<tr><td>Source</td><td><code>Core/WebSocket/Pusher.php:366-390</code> <code>onOpen()</code> – <code>authToken</code>, <code>userId</code> from the WS connection query (pre-authentication); topic id from the subscribe message (<code>:105-123</code>), which is processed only after the connection has been bound to an authenticated user (<code>getUserIdByConnection()</code>, <code>:110-114</code>)</td></tr>
+<tr><td>Processing</td><td>Token: <code>preg_replace('/[^a-zA-Z0-9\-]+/', '', …)</code> at <code>:387</code> → <code>getUserIdByAuthToken()</code> <code>:411</code>. Topic: <code>getParamsFromTopicId()</code> <code>:217</code> → <code>getAccessCheckCommandForTopic()</code> <code>:243-277</code> with <code>escapeshellarg($value)</code> <code>:267</code></td></tr>
+<tr><td>Sink</td><td><code>shell_exec($this->phpExecutablePath . " command.php AuthTokenCheck " . $authToken)</code> <code>:414</code>; <code>shell_exec($checkCommand)</code> <code>:123</code></td></tr>
+<tr><td>Existing controls</td><td>Character allow-list on the token, <code>escapeshellarg</code> on topic parameters, and the daemon only runs when <code>useWebSocket</code> is enabled (off in the default Docker install). The other <code>shell_exec</code> calls (<code>Core/Console/Commands/Upgrade.php:366</code>, <code>Core/Console/IO.php:88/94</code>) are CLI-only or use constant strings.</td></tr>
+<tr><td>Why investigate</td><td>The only web-reachable OS-command sink. The token sink (<code>:414</code>) can be reached before authentication; the topic sink (<code>:123</code>) only by a logged-in user. Pattern-based SAST will almost certainly flag <code>:414</code> because of the string concatenation. Phase 5 must decide whether the allow-list fully removes shell metacharacters and record that the feature is disabled by default. Dynamic testing needs <code>useWebSocket</code> enabled in the local deployment; if it stays disabled, the result rests on static analysis only, and the report must say so.</td></tr>
+</table></div>
+
+
+<div class="flow"><div class="flow-h"><span class="tag t-xss">Reflected XSS</span> F10 – Public entry-point query parameters → JSON inside an inline <code>&lt;script&gt;</code> (candidate, likely protected)</div><table>
+<tr><td>Source</td><td><code>GET /?entryPoint=unsubscribe&amp;id=…</code> or <code>&amp;emailAddress=…&amp;hash=…</code>; read at <code>Modules/Crm/EntryPoints/Unsubscribe.php:61-63</code>. The entry point uses the <code>NoAuth</code> trait (<code>:47</code>), so no login is needed: the attacker sends a crafted link and the victim only has to open it. The same rendering pattern is used by <code>EntryPoints/ConfirmOptIn.php:65</code> and <code>Modules/Crm/EntryPoints/EventConfirmation.php:76-77</code>.</td></tr>
+<tr><td>Processing</td><td><code>Unsubscribe.php:75-78</code> / <code>:100-106</code> build <code>actionData</code> (<code>queueItemId</code> or <code>emailAddress</code>, <code>hash</code>) → <code>display()</code> <code>:84-95</code> → <code>Core/Utils/Client/ActionRenderer.php:79</code> <code>Json::encode($data)</code> (<code>Core/Utils/Json.php:44-47</code>, plain <code>json_encode</code>, no <code>JSON_HEX_*</code> flags) → interpolated into a JavaScript snippet <code>app.doAction({… options: $encodedData})</code> (<code>:83-91</code>) → <code>Core/Utils/ClientManager.php:266-276</code> <code>str_replace('{{runScript}}', …)</code>.</td></tr>
+<tr><td>Sink</td><td>Inline <code>&lt;script&gt;</code> block in <code>html/main.html:29</code> (<code>{{runScript}}</code>), a JavaScript execution context in the EspoCRM origin; afterwards the client view <code>crm:controllers/unsubscribe</code> renders the options in the DOM.</td></tr>
+<tr><td>Existing controls</td><td>(a) Database validation before rendering: <code>isSubscribed($id)</code> → <code>getRecords()</code> throws <code>NotFound</code> for an unknown queue item (<code>UnsubscribeService.php:296</code>, <code>:302</code>, <code>:313</code>), and the hash path requires a valid address/hash pair (<code>:273-288</code>), so an arbitrary value may never be reflected. (b) <code>json_encode</code> escapes quotes and backslashes and, by default, escapes <code>/</code> as <code>\/</code>, so a <code>&lt;/script&gt;</code> sequence cannot be formed inside the encoded string. (c) Client-side rendering of the options goes through Handlebars escaping (to check in the unsubscribe view).</td></tr>
+<tr><td>Why investigate</td><td>This is the only place found where request data is written into server-generated HTML (the REST API always answers <code>application/json</code>, <code>Core/Api/ControllerActionHandler.php:79</code>, and the HTML error page encodes the message with <code>htmlspecialchars</code>, <code>Core/Api/ErrorOutput.php:163</code>). It is a public page, and the sink is a script context, where HTML encoding is not the right control. Phase 4/5 must check whether any value reaches the page without database validation (other entry points using <code>ActionRenderer</code>) and whether the JSON encoding holds for all characters. Initial assessment: a reflected XSS candidate that is likely protected, because attacker control is limited by the database check and the value is JSON-encoded. This has to be verified, not assumed.</td></tr>
+</table></div>
+
+<div class="box"><p><b>Admin-only stored-XSS candidates (lower impact, documented for completeness).</b> Entity labels are stored <i>without</i> <code>htmlspecialchars</code> both when an entity is created (<code>Controllers/EntityManager.php:86-87</code>) and when it is updated (<code>postActionUpdateEntity</code>, <code>:149-167</code>); only link labels are encoded (<code>postActionCreateLink</code>, <code>:228-235</code>). Field labels are written to language files unencoded (<code>Tools/FieldManager/FieldManager.php:595-604</code>). Most views render labels through <code>{{translate}}</code>, which escapes, but at least one view inserts an entity label with <code>.html()</code>: <code>views/admin/link-manager/index.js:289-291</code> (<code>$header.html(this.getLanguage().translate(this.scope, 'scopeNames'))</code>). The only raw <code>{{{translate …}}}</code> in templates is for integration names (<code>admin/integrations/index.tpl:20</code>), which are not user-defined. Only an admin can write these values, so a successful payload would be an admin-to-user attack.</p></div>
+
+<div class="box"><p><b>Classes searched for and not found in scope.</b> NoSQL (only MariaDB/MySQL is used), LDAP <i>query construction</i> from user input (LDAP auth exists but is authentication, which is out of scope), and XPath. A grep for <code>exec|shell_exec|system|passthru|proc_open|popen</code> in <code>application/Espo</code> returned only the sinks listed in F9.</p></div>
+
+<h3>Phase 1 checklist (assignment §3.4 deliverables)</h3>
+<table>
+<tr><th>Deliverable</th><th style="width:30%">Where</th><th style="width:12%">Status</th></tr>
+<tr><td>Architecture diagram with data flow and trust boundaries</td><td>§3.1, Figure 3.1</td><td>Done</td></tr>
+<tr><td>List of relevant components and endpoints</td><td>§3.1 table</td><td>Done</td></tr>
+<tr><td>Table of user-controlled inputs (≥ 10)</td><td>§3.2 – 15 inputs</td><td>Done</td></tr>
+<tr><td>Source-to-sink flows (≥ 5) with source, processing, sink, controls, reason</td><td>§3.3 – 10 flows, F1–F10 (SQLi, stored XSS, reflected XSS, DOM XSS, server-side template injection, OS command)</td><td>Done</td></tr>
+<tr><td>Initial explanation of the injection and XSS attack surface</td><td>§3.0</td><td>Done</td></tr>
+</table>
+<p class="note">The Phase 1 results are condensed into the Experiment B context block, which is kept with Phase 2 (<code>phase2-llm/context-B.md</code>, report §4.3 "Additional context provided").</p>
+
+
+</body>
+</html>
