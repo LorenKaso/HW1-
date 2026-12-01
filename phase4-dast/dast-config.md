@@ -16,6 +16,7 @@
 |---|---|
 | Application | EspoCRM, Docker image espocrm/espocrm:9.0.0-apache (matches Phase 2 / Phase 3 commit) |
 | Database | mariadb:10.11 |
+| Mail sink | MailHog (`mailhog/mailhog:v1.0.1`), defined in `compose.yaml`; web UI on 127.0.0.1:8025, SMTP 1025 on the compose network only. It is used for the Phase 5 L10 outgoing-email test and the Phase 7 after-fix check (SMTP setup: `phase5-verify/verify-config.md`). It was not part of the ZAP scan: the scan context is http://localhost:8080 only. |
 | URL | http://localhost:8080 (bound to 127.0.0.1, local only) |
 | Login | admin user defined in compose; password reset with `php command.php set-password admin` |
 | Compose project | espocrm900 |

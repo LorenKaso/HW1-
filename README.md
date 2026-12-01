@@ -69,8 +69,17 @@ front end, DOMPurify 2.5.6, a LightnCandy fork for server-side Handlebars.
 
 ```bash
 docker compose -f phase4-dast/compose.yaml -p hw1 up -d
-# http://localhost:8080  — admin credentials are set in phase4-dast/compose.yaml
+# http://localhost:8080  — EspoCRM; admin credentials are set in phase4-dast/compose.yaml
+# http://localhost:8025  — MailHog web UI (lab outbound mail sink)
 ```
+
+The stack is MariaDB, EspoCRM, and **MailHog** (`mailhog/mailhog:v1.0.1`). MailHog is the outbound mail
+sink used for the L10 email test (Phase 5) and the L10 after-fix check (Phase 7). Its SMTP port 1025 is
+reachable only on the compose network. To reproduce L10, point EspoCRM's outbound SMTP at `mailhog:1025`
+(no auth, no TLS) as described in
+[`phase5-verify/verify-config.md`](phase5-verify/verify-config.md) ("Mail sink setup for L10"), then send
+the test email and open it in the MailHog UI. No inbound mail server is part of the lab (L11 was verified
+with an API probe instead).
 
 **Regenerate the Phase 6 comparison chart and run its consistency checks** (fails if the matrix disagrees
 with Phase 5):

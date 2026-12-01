@@ -21,4 +21,7 @@ controlled inputs therefore stayed as data, not code.
 **What "No" means here.** "No" = the input was not interpreted as code on the path tested, with the
 input tested — i.e. not exploitable as tested. It is not proof the whole application is free of these
 issues. The paths an external scanner cannot reach — OS command (L1), SSTI (L5), email/PDF HTML
-(L6, L10) and inbound-email XSS (L11) — were not exercised here and are decided by code review in Phase 5.
+(L6, L10) and inbound-email XSS (L11) — were not exercised here and are decided in Phase 5. L10 was tested
+there at runtime: a real email was sent through the lab's MailHog mail sink (defined in `compose.yaml`) and
+captured. L11 was tested with an API probe, because there is no inbound mail server. L1 was tested with a
+runtime PoC, L5 by code reading plus a template-prepare probe, and L6 by code reading.

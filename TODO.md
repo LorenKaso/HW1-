@@ -51,9 +51,12 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       (`notes.md:6-7`, `Phase1_Section3_EspoCRM.html:169`) says deployment uses `docker/docker-compose.yml`
       with an added GreenMail container (SMTP 3025 / IMAP 3143). Verified state (2026-12-01): no
       `docker/docker-compose.yml` exists in the repo; the actual deployment is `phase4-dast/compose.yaml`
-      (MariaDB + EspoCRM only, no GreenMail), and the Phase 5 email tests (L6/L10) used MailHog as the mail
-      sink, not GreenMail. §2.3 should state the real compose file and mail-capture tool. Left open because
-      it is report prose, not a repo fix.
+      (MariaDB + EspoCRM + MailHog, no GreenMail). MailHog (`mailhog/mailhog:v1.0.1`, UI on
+      127.0.0.1:8025, SMTP 1025 on the compose network only) was the outbound mail sink for the Phase 5 L10
+      send test and the Phase 7 L10 after-fix check; it was added to `compose.yaml` in `ca6d654`, and the
+      EspoCRM SMTP settings that point at it are in `phase5-verify/verify-config.md` ("Mail sink setup
+      for L10"). No inbound mail server was run (L11 used an API probe). §2.3 should state the real compose
+      file, the MailHog service, and the SMTP runtime step. Left open because it is report prose, not a repo fix.
 - [x] **Phase 1 small citation errors — corrected in `Phase1_Section3_EspoCRM.html` on 2026-12-01** (line
       numbers and the context-B path; the Backbone "to confirm" wording was left as is). The committed
       `Phase1_Section3_EspoCRM.pdf` was NOT regenerated: it is the pre-revert print, which already has these
@@ -77,6 +80,11 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       `phase4-dast/raw/2026-11-29-ZAP-Report-localhost.html` (not left under `C:\Users\ASUS`).
 
 ## 4. Changes made in this round (for review)
+- **MailHog in the deployment (2026-12-02):** MailHog was added to `phase4-dast/compose.yaml` (`ca6d654`) and
+  its SMTP setup was documented in `phase5-verify/verify-config.md` (`e4a1128`). The text that describes the
+  deployment now says so: `README.md` (deploy + L10 reproduction), `phase4-dast/dast-config.md` (target
+  table), `phase4-dast/manual-tests.md` (L10 was tested at runtime in Phase 5, not only by code review),
+  and the §2.3 note above. Phase 1 was left unchanged (see §3).
 - **TODO sweep (2026-12-01):** added top-level `README.md` (submission index, reproduction, tool-output-vs-
   verified statement); verified and removed the leftover `phase4-dast/todo` (both its items were already done);
   sharpened the GreenMail §2.3 note with the verified state (no `docker/docker-compose.yml`; real deployment is
