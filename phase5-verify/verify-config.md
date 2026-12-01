@@ -1,6 +1,6 @@
 # Phase 5 – Verification environment and configuration
 
-**Dates:** probes 2026-11-28/29.
+**Dates:** probes 2026-11-28 to 2026-11-30.
 
 **Target:** EspoCRM 9.0.0, tag `9.0.0` = commit `edc39c229c67cfe2198bed98a229a3719aeb01b2`, the same code analysed in Phases 2–4.
 
@@ -14,11 +14,11 @@
 **Source reading:** the pinned source is read with `git show edc39c2:<path>` from the unmodified checkout at `espocrm/`, so line numbers match Phases 2–4.
 
 **Test data created during verification** (seeded idempotently by the live probes):
-- `Account` "TestInjectionAccount" — baseline for the SQLi tests (L2, L4).
+- `Account` "TestInjectionAccount" — baseline for the SQLi tests (L2).
 - `Email` "TestFtMatch …" — gives the full-text (MATCH) path real data (L4).
 - `EmailTemplate` "XSS-Probe-Tpl" + 10 `L8-vec-*` templates — L8 payloads.
-- `Note` (stream Post) on the account — L12 payload.
-- `Contact` "Unsub Victim" (victim@example.com) + a valid unsubscribe hash — L9 valid-hash path.
+- `Note` (stream Post) on `Account` "Test Company 2" (id `6b0a296f97a2adb5d`) — L12 payload.
+- `Contact` with `l9-victim-1796043771@example.com` (id `6b0d73fe2394b951a`), created during L9 test 2b (not pre-seeded) — L9 valid-hash path.
 - `User` "reguser" (type=regular, no roles) — L8 severity / ACL check.
 
 **Scope (per §7.1):** full §7.1 verification of every finding reported by **two of the three** approaches: **{L1, L4, L5, L6, L7, L8, L9, L10, L11, L12}**. SAST ∩ LLM contributes L1, L5, L6, L7, L8, L10, L11, L12 (custom Semgrep rules S1–S7). LLM ∩ DAST adds L4 and L9 (Phase 4 D6/D5). L8 and L12 are reported by all three. Single-approach findings get a short block: **L3** (LLM) and **D1**, the Stream SQLi (DAST/ZAP). **L2** is LLM-only (DAST tested only the adjacent `q` surface, not `where[]`) but is verified in full anyway. The standard `semgrep --config=auto` run (SSRF/path matches, e.g. `extension.php`) is out of scope, because Phase 3 counts custom rules only.

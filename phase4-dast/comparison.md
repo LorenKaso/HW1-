@@ -4,7 +4,7 @@
 
 **Scan:** Context on http://localhost:8080; traditional Spider and AJAX Spider; passive and active scan; manual verification in the Manual Request Editor.
 
-**Date:** 2026-11-28.
+**Date:** 2026-11-28 (scans and manual tests); the ZAP report was exported on 2026-11-29.
 
 **SAST:** Semgrep Community Edition 1.186.0 (`../phase3-sast/comparison.md`).
 
@@ -28,7 +28,7 @@
 | — found / reached by manual testing | 4 (D3–D6) | — | — |
 | Confirmed real vulnerabilities | 0 of 6 | 0 (candidates; confirmed in Phase 5) | to be decided per finding |
 | Rated false positive / not exploitable | 6 of 6 | S7 likely FP; S3 potentially valid; rest need investigation | 2 of 9 (A) / 4 of 12 (B) |
-| Phase 2 findings (L1–L12) reached / surfaced | 3 of 12 (L8, L9, L12) | 8 of 12 (L1, L5, L6, L7, L8, L10, L11, L12) | – |
+| Phase 2 findings (L1–L12) reached / surfaced | 4 of 12, by manual tests (L4, L8, L9, L12) | 8 of 12 (L1, L5, L6, L7, L8, L10, L11, L12) | – |
 
 ## 2. Coverage of the Phase 2 findings by DAST
 
@@ -64,13 +64,14 @@ reach are decided by code review in Phase 5.
 Each candidate that could be reached at runtime was tested by hand in ZAP's Manual Request Editor, logged in as admin. The payloads and responses below are the evidence behind the D1–D6 rows in `findings.csv`; screenshots are in `raw/`.
 
 ### D1 — SQL injection, Stream `after` parameter (ZAP alert) → likely false positive
-ZAP's active scan raised 5 SQL injection alerts on the Stream endpoint, all on the same list of parameters (`after`, `order`, `orderBy`, `offset`, `maxSize`). It reported that the boolean conditions `AND 1=1--` and `AND 1=2--` produced different pages.
+ZAP's active scan raised 5 SQL injection alert instances on stream-list parameters: `after`, `maxSize` (twice) and `offset` on `/api/v1/Stream`, and `orderBy` on `/api/v1/User/{id}/stream` (as listed in `raw/2026-11-29-ZAP-Report-localhost.html`). It reported that the boolean conditions `AND 1=1--` and `AND 1=2--` produced different pages.
 - Sent `after=2026-11-28 11:37:24 AND 1=1--` and the same with `AND 1=2--`.
 - Both responses were identical: HTTP 200, Content-Length 87, same JSON body `{"total":-2,"list":[],...}`.
 - The only value that changes between requests is the `reactionsCheckDate` timestamp, which is set by the server clock, not by the input. This is the difference ZAP measured during the scan.
 A true condition and a false condition return the same data, so the input does not change the SQL logic. **Likely false positive.**
 
 ### D2 — SQL injection, Stream `orderBy` parameter → likely false positive
+ZAP's `orderBy` instance was on `/api/v1/User/{id}/stream`; the hand test below used the same parameter on `/api/v1/Stream`, which goes through the same order allow-list.
 - Sent `orderBy=number;SELECT 1--`.
 - Response: HTTP 400 Bad Request, header `X-Status-Reason: Order by non-existing field`.
 The input was rejected before any SQL was built. EspoCRM only allows `orderBy` to be an existing column name (an allow-list) with `ASC`/`DESC`. **Likely false positive.**
@@ -120,7 +121,7 @@ One row per unique candidate vulnerability, across all three methods.
 
 **How to read the matrix.** 
 No candidate was confirmed as a real, exploitable vulnerability by any
-method. DAST reached three candidates at runtime (L8 standard path, L9 reject path, L12) and all were
+method. DAST reached four candidates at runtime, all by manual tests (L4 search, L8 standard path, L9 reject path, L12), and all were
 safe; its own SQL injection alerts on the Stream parameters were false positives (D1, D2). The tailored
 SAST rules surfaced 8 of the 12 LLM candidates (L1, L5, L6, L7, L8, L10, L11, L12); SQL (L2–L4) and
 reflected XSS (L9) were not covered by custom rules by design. The candidates no method could confirm
@@ -129,7 +130,7 @@ at runtime stay for code review in Phase 5.
 ## 5. Comparison notes (report §6, step 10)
 
 ### 5.1 Did the scanner reach the relevant functionality?
-ZAP's automatic scan probed the API parameters found by the Spider and AJAX Spider and raised alerts only on the Stream parameters — all false positives; on its own it flagged no stored or reflected XSS. This is the risk the assignment names: a scanner can miss stored XSS if it does not submit content to a form and then visit the page that displays it. We therefore tested L8, L12 and L9 by hand (KB article, stream post, unsubscribe link) and inspected the resulting page. The runtime-reachable candidates were L8 (standard path), L9 (reject path) and L12; the rest (L1, L5, L6, L7, L10, L11) are not exposed to a web scanner.
+ZAP's automatic scan probed the API parameters found by the Spider and AJAX Spider and raised alerts only on the Stream parameters — all false positives; on its own it flagged no stored or reflected XSS. This is the risk the assignment names: a scanner can miss stored XSS if it does not submit content to a form and then visit the page that displays it. We therefore tested L8, L12 and L9 by hand (KB article, stream post, unsubscribe link) and inspected the resulting page. Tested at runtime by hand: L4 (search), L8 (standard path), L9 (reject path) and L12. L2, L3 and L7 sit on reachable endpoints, but ZAP raised nothing there (§2). L1, L5, L6, L10 and L11 are not exposed to a web scanner.
 
 ### 5.2 How the three methods compare
 - **LLM (Phase 2):** widest reach — all 12 candidates — but many stayed "requires further investigation," and the two runs disagreed on L3 and L4. High recall, lower certainty.
