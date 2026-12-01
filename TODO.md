@@ -30,8 +30,10 @@ The assignment requires **one PDF report** in the §11 template structure. It do
 - [ ] 11 Appendices: exact prompts (`phase2-llm/prompts/shared.md`, `context-B.md`, file list), full LLM responses,
       SAST output, ZAP report, request/response logs (`phase5-verify/raw/*.txt`), source excerpts, screenshots,
       deployment/reproduction steps, commit hash `edc39c229c67cfe2198bed98a229a3719aeb01b2` (tag 9.0.0).
-- [ ] State clearly which findings are tool output and which were independently verified.
-- [ ] Top-level README with the submission index and reproduction instructions.
+- [~] State clearly which findings are tool output and which were independently verified. (Stated in
+      `README.md`; still needs to be carried into the PDF report's Executive Summary / §7.)
+- [x] Top-level README with the submission index and reproduction instructions (`README.md`, 2026-12-01).
+      It also states which material is raw tool output and which is independently verified (covers the item below).
 
 ## 2. Decisions / actions for the team
 - [ ] **Responsible disclosure (§1.1):** L1 is now confirmed (OS command injection, RCE as root when
@@ -43,9 +45,13 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       longer applies; confirm with the instructor how Phase 7 should be submitted.
 
 ## 3. Open inconsistencies (left unchanged on purpose)
-- [ ] Phase 1 says a GreenMail container was added; it was not used (deployment = `phase4-dast/compose.yaml`).
-      Phase 1 also references `docker/docker-compose.yml`. Suggest explaining this in report §2.3 rather than editing Phase 1
-      (the earlier Phase 1 edit was reverted in `39fe373`).
+- [ ] **Report §2.3 note (do NOT edit Phase 1; a prior Phase 1 edit was reverted in `39fe373`).** Phase 1
+      (`notes.md:6-7`, `Phase1_Section3_EspoCRM.html:169`) says deployment uses `docker/docker-compose.yml`
+      with an added GreenMail container (SMTP 3025 / IMAP 3143). Verified state (2026-12-01): no
+      `docker/docker-compose.yml` exists in the repo; the actual deployment is `phase4-dast/compose.yaml`
+      (MariaDB + EspoCRM only, no GreenMail), and the Phase 5 email tests (L6/L10) used MailHog as the mail
+      sink, not GreenMail. §2.3 should state the real compose file and mail-capture tool. Left open because
+      it is report prose, not a repo fix.
 - [x] Phase 1 F9 vs Phase 5 L1 authentication wording reconciled (2026-12-01): Phase 1 F9 was the precise
       version, so Phase 5 L1 (B. Source) was fixed to match it — Sink 2 (`authToken`, `:414`) is reachable
       **before** authentication but safe (allow-list); Sink 1 (topicId, `:123`, the confirmed breakout) needs an
@@ -53,9 +59,17 @@ The assignment requires **one PDF report** in the §11 template structure. It do
 - [x] Phase 5 L1 now notes the `isTopicAllowed()` check in `onSubscribe` (`Pusher.php:103`, `:279-284`):
       it checks only the first dot-separated segment, so it is not a control against the L1 payload (added in the
       L1 classification on 2026-12-01).
-- [ ] `phase4-dast/todo` is a leftover working file (its open items are done). Remove it or exclude it from the submission.
+- [x] `phase4-dast/todo` removed (2026-12-01). Its two remaining open items were verified done first: the
+      http/https line is in `phase4-dast/dast-config.md:22`, and the ZAP report is in
+      `phase4-dast/raw/2026-11-29-ZAP-Report-localhost.html` (not left under `C:\Users\ASUS`).
 
 ## 4. Changes made in this round (for review)
+- **TODO sweep (2026-12-01):** added top-level `README.md` (submission index, reproduction, tool-output-vs-
+  verified statement); verified and removed the leftover `phase4-dast/todo` (both its items were already done);
+  sharpened the GreenMail §2.3 note with the verified state (no `docker/docker-compose.yml`; real deployment is
+  `phase4-dast/compose.yaml`; MailHog, not GreenMail, was the mail sink). The remaining open items all need the
+  group: the assembled PDF report (§10/§11), the cover-page names/IDs, responsible disclosure, and the Phase 7
+  submission form.
 - **L1 confirmed (2026-12-01):** ran the exact `Pusher.php` command-build logic with the real `webSocket.json`
   template in the deployment's PHP 8.3.16 and executed it via `shell_exec`; the injected command ran
   (`id` → `uid=0(root)`). Reclassified L1 Unconfirmed → Confirmed across Phase 5 (`comparison.md`, `findings.csv`,
