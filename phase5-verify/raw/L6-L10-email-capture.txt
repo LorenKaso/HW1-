@@ -1,0 +1,10 @@
+From: =?UTF-8?Q?EspoCRM=20Lab?= <noreply@lab.test>
+To: victim@lab.test
+Subject: =?UTF-8?Q?L6L10=20test?=
+MailHog-ID: CjrrzU9_yrfOxX8qFsIJX9JdBXu1yRIvIiTdL5n7BSc=@mailhog.example
+
+=== text/plain part (decoded) ===
+About: INJ6L10 alert(1)  — end.
+
+=== text/html part (decoded) ===
+<p>About: <a href="//attacker.test">INJ6L10</a> <script>alert(1)</script> <img src=x onerror=alert(2)> — end.</p>
