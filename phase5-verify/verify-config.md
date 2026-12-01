@@ -8,15 +8,32 @@
 - `espocrm/espocrm:9.0.0-apache` (PHP 8.3.16, Apache) on http://localhost:8080
 - `mariadb:10.11`
 - Docker Engine 29.9.3.
-- **Mail capture (L10 only, not in `compose.yaml`):** a MailHog container was added in the lab as the
-  instance's outbound SMTP server, so the emails sent in the L10 test (and the Phase 7 L10 after-fix
-  check) could be captured and inspected (`raw/L6-L10-email-capture.*`, `raw/L10-fix-after.*`). The
+- **Mail capture (L10):** the MailHog service is now defined in `phase4-dast/compose.yaml`
+  (commit `ca6d654`) and comes up with the stack; it acts as the lab's outbound mail sink, so the
+  emails sent in the L10 test (and the Phase 7 L10 after-fix check) could be captured and inspected
+  (`raw/L6-L10-email-capture.*`, `raw/L10-fix-after.*`). Pointing EspoCRM's outbound SMTP at MailHog
+  is a runtime step, not a `compose.yaml` setting — see **Mail sink setup for L10** below. The
   GreenMail container planned in Phase 1 was not used, and no inbound email was delivered (L11 used
   an equivalent API probe).
 - **L1 runtime PoC:** run in a throwaway container of the same image
   (`docker run --rm --entrypoint php … espocrm/espocrm:9.0.0-apache`), not against the live instance.
 - Authenticated as the admin user `admin` / `Admin1234` (HTTP Basic) for the API probes.
 - Fresh instance: the database started empty, so each test seeds its own data through live API/browser probes. This is a different physical instance from the Phase 4 run; the image digest and source commit are identical.
+
+**Mail sink setup for L10 (reproduction):** the MailHog service (`mailhog/mailhog:v1.0.1`) ships in
+`phase4-dast/compose.yaml`; its web UI is at http://localhost:8025 and its SMTP port `1025` is on the
+compose network only (not published to the host). To make EspoCRM deliver into it, its outbound SMTP
+was set at test time via **Administration → Settings → Outbound Emails** (equivalently the
+`data/config.php` SMTP keys):
+- SMTP server: `mailhog`
+- SMTP port: `1025`
+- Auth: **none** (no username/password)
+- Security: **none** (no SSL/TLS — MailHog listens plaintext on 1025)
+- From address: `noreply@lab.test` (display name "EspoCRM Lab"), as recorded in the captured mail
+  (`raw/L6-L10-email-capture.txt`, `raw/L10-fix-after.txt`).
+
+This SMTP configuration was applied only for the L10 send test and the Phase 7 L10 after-fix check,
+then reverted; it is runtime state, so it is not part of `compose.yaml`.
 
 **Source reading:** the pinned source is read with `git show edc39c2:<path>` from the unmodified checkout at `espocrm/`, so line numbers match Phases 2–4.
 
