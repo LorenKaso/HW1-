@@ -1,14 +1,16 @@
 # What is left to do (written 2026-11-30)
 
 Status: Phases 0–6 are in the repository and consistent with each other. Phase 6 was checked against
-Phases 1–5 and the raw evidence: all counts and classifications match (0 Confirmed, 7 False positive,
-6 Unconfirmed; `python phase6-compare/make_chart.py` passes all 6 checks).
+Phases 1–5 and the raw evidence: all counts and classifications match (3 Confirmed — L1, L7, L10;
+8 False positive; 2 Unconfirmed — L5, L6; `python phase6-compare/make_chart.py` passes all 6 checks).
+L1 (OS command injection, WebSocket) was moved from Unconfirmed to Confirmed on 2026-12-01 after its
+injection mechanism was reproduced at runtime in the deployment's PHP (`phase5-verify/raw/L1-cmdi-poc.txt`).
 
 ## 1. Final report – the main missing deliverable (assignment §10, §11)
 The assignment requires **one PDF report** in the §11 template structure. It does not exist yet.
 - [ ] Cover page: group member names and IDs (not found anywhere in the repo).
 - [ ] 1 Executive Summary: app + version, technologies, LLM, SAST/DAST tools, findings per approach,
-      number confirmed (0), main conclusions, and a visualization (`phase6-compare/detection-overlap.png`).
+      number confirmed (3: L1, L7, L10), main conclusions, and a visualization (`phase6-compare/detection-overlap.png`).
 - [ ] 2 Application Selection and Description: 2.1 overview, 2.2 technology stack table
       (PHP 8.3.16, Slim 4, MariaDB 10.11, Apache 2.4.62, Backbone/Handlebars, DOMPurify 2.5.6, LightnCandy fork),
       2.3 installation (`docker compose -f phase4-dast/compose.yaml -p hw1 up -d`), 2.4 the 5 components from the proposal.
@@ -20,7 +22,9 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       (Reported by / type / file and line / source / sink / data flow / controls / procedure / evidence /
       classification / impact / remediation) – content is in `phase5-verify/comparison.md` and `findings.csv`.
 - [ ] 8 Comparison: `phase6-compare/comparison.md`.
-- [ ] 9 Remediation: state that nothing was confirmed, so no fix is claimed; list hardening recommendations only.
+- [ ] 9 Remediation: three findings are confirmed, so give fixes for them — L1 (build the access-check
+      command as an argv array, not `str_replace` + `escapeshellarg`), L10 (HTML-encode record values before
+      email/PDF output), L7 (`{{{title}}}` → `{{title}}`) — plus hardening recommendations (e.g. the L8 sanitizer).
 - [ ] 10 Conclusions and Recommendations: most effective approach, LLM limitations, SAST/DAST contribution,
       what was missed, recommended workflow.
 - [ ] 11 Appendices: exact prompts (`phase2-llm/prompts/shared.md`, `context-B.md`, file list), full LLM responses,
@@ -30,11 +34,13 @@ The assignment requires **one PDF report** in the §11 template structure. It do
 - [ ] Top-level README with the submission index and reproduction instructions.
 
 ## 2. Decisions / actions for the team
-- [ ] **Responsible disclosure (§1.1):** nothing is confirmed, but L1 (Unconfirmed, critical if real) and the weak
-      L8 sanitizer should be reported privately to the EspoCRM maintainers before anything is published.
-      Record in the report whether this was done. Keep the repository private until then.
-- [ ] **Phase 7 / instructor (§9):** 0 confirmed, so Phase 7 points move to Phase 6; the assignment says to discuss
-      this with the instructor. Record whether that happened.
+- [ ] **Responsible disclosure (§1.1):** L1 is now confirmed (OS command injection, RCE as root when
+      WebSocket is enabled) and should be reported privately to the EspoCRM maintainers before anything is
+      published, along with L7/L10 (HTML injection) and the weak L8 sanitizer. Record in the report whether
+      this was done. Keep the repository private until then.
+- [ ] **Phase 7 / instructor (§9):** 3 confirmed (L1, L7, L10), so the "at least two confirmed" threshold is
+      met and Phase 7 proceeds (fixes for L1/L7/L10). The earlier plan to move Phase 7 points to Phase 6 no
+      longer applies; confirm with the instructor how Phase 7 should be submitted.
 
 ## 3. Open inconsistencies (left unchanged on purpose)
 - [ ] Phase 1 says a GreenMail container was added; it was not used (deployment = `phase4-dast/compose.yaml`).
@@ -42,11 +48,18 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       (the earlier Phase 1 edit was reverted in `39fe373`).
 - [ ] Phase 1 F9 says the `authToken` sink (`Pusher.php:414`) is reachable before authentication; Phase 5 L1 says both
       inputs need an authenticated client. Pick one wording.
-- [ ] Phase 5 L1 does not mention the `isTopicAllowed()` check in `onSubscribe` (`Pusher.php:103`, `:279-284`).
-      Both LLM responses note it checks only the first dot-separated segment. Add one line to the L1 controls (D).
+- [x] Phase 5 L1 now notes the `isTopicAllowed()` check in `onSubscribe` (`Pusher.php:103`, `:279-284`):
+      it checks only the first dot-separated segment, so it is not a control against the L1 payload (added in the
+      L1 classification on 2026-12-01).
 - [ ] `phase4-dast/todo` is a leftover working file (its open items are done). Remove it or exclude it from the submission.
 
 ## 4. Changes made in this round (for review)
+- **L1 confirmed (2026-12-01):** ran the exact `Pusher.php` command-build logic with the real `webSocket.json`
+  template in the deployment's PHP 8.3.16 and executed it via `shell_exec`; the injected command ran
+  (`id` → `uid=0(root)`). Reclassified L1 Unconfirmed → Confirmed across Phase 5 (`comparison.md`, `findings.csv`,
+  `verify-config.md`) and Phase 6 (`comparison.md`, `matrix.csv`, `make_chart.py`); new evidence
+  `phase5-verify/raw/L1-cmdi-poc.txt` and `.php`. Tally is now 3C/8FP/2U (also reflects L7/L10 Confirmed and
+  L11 False positive, which Phase 6 had been stale on). `make_chart.py` passes all 6 checks.
 - Phase 6: "about 96%" corrected to 469 of 480 locations (98%); added that the only taint rule
   (`espo-request-to-shell`) returned 0 hits; noted that ZAP's "CSP Header Not Set" covers only JSON/sitemap responses.
 - Phase 4: ZAP SQLi instances listed as in the report (`after`, `maxSize` x2, `offset` on `/api/v1/Stream`;

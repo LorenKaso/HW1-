@@ -83,7 +83,7 @@ p5 = {r["finding_id"]: p5_class(r["final_classification"]) for r in phase5}
 checks = {
     "same finding IDs as Phase 5": set(ids) == set(p5) and len(ids) == len(set(ids)) == len(phase5),
     "same classifications as Phase 5": cls == p5,
-    "13 rows: 0 confirmed, 7 FP, 6 unconfirmed": [len(rows)] + [len(by_class[c]) for c in CLASSES] == [13, 0, 7, 6],
+    "13 rows: 3 confirmed, 8 FP, 2 unconfirmed": [len(rows)] + [len(by_class[c]) for c in CLASSES] == [13, 3, 8, 2],
     "2+ set matches Phase 5 (10 two-of-three findings)":
         two_plus == {"L1", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12"},
     "two_of_three column consistent": all((r["two_of_three"] == "yes") == (r["finding_id"] in two_plus) for r in rows),
@@ -126,7 +126,7 @@ ax2.set_xlabel("Unique findings")
 ax2.set_xlim(0, max(vals) + 2)
 ax2.spines[["top", "right"]].set_visible(False)
 
-fig.suptitle("EspoCRM 9.0.0 – injection and XSS findings after independent verification (0 confirmed)", fontsize=10)
+fig.suptitle("EspoCRM 9.0.0 – injection and XSS findings after independent verification (3 confirmed)", fontsize=10)
 fig.tight_layout()
 fig.savefig(OUT, dpi=150)
 print(f"\nChart written to {OUT.name}")

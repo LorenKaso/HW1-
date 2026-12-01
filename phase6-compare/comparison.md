@@ -4,7 +4,7 @@
 **Inputs:** Phase 2 (`phase2-llm/`), Phase 3 (`phase3-sast/`), Phase 4 (`phase4-dast/`). Final
 classifications and verification evidence come from Phase 5 (`phase5-verify/`).
 
-**Result: 13 unique findings, of which 0 are Confirmed, 7 are False positive and 6 are Unconfirmed.**
+**Result: 13 unique findings, of which 3 are Confirmed (L1, L7, L10), 8 are False positive and 2 are Unconfirmed (L5, L6).**
 
 Files in this folder:
 - `matrix.csv`: the consolidated matrix with source IDs, per-run LLM detail and notes.
@@ -28,17 +28,17 @@ One row per unique underlying issue, using the same 13 findings and IDs as Phase
 
 | Finding | Vulnerability type | LLM | SAST | DAST | Final classification |
 |---|---|---|---|---|---|
-| L1 | OS command injection – WebSocket access check | Yes | Yes | No | Unconfirmed (strongest candidate) |
+| L1 | OS command injection – WebSocket access check | Yes | Yes | No | **Confirmed** (RCE as root; needs WebSocket enabled) |
 | L2 | SQL injection – `where[]` complex expression | Yes | No | No¹ | False positive |
 | L3 | SQL / ORM-expression injection – custom where `{value}` | Yes | No | No | False positive (code reading) |
 | L4 | SQL injection – full-text `textFilter` / `q` | Yes | No | Yes (D6) | False positive |
 | L5 | Server-side template injection – LightnCandy | Yes | Yes | No | Unconfirmed |
 | L6 | HTML injection – Htmlizer helpers | Yes | Yes² | No | Unconfirmed (HTML injection, not XSS) |
-| L7 | DOM-based XSS / HTML injection – template-manager title | Yes | Yes | No | Unconfirmed |
+| L7 | DOM-based XSS / HTML injection – template-manager title | Yes | Yes | No | **Confirmed** (HTML injection, not XSS; admin-only) |
 | L8 | Stored XSS – weak sanitizer on template bodies | Yes | Yes³ | Yes (D3)³ | False positive (blocked by CSP) |
 | L9 | Reflected XSS – unsubscribe entry point | Yes | No | Yes (D5) | False positive |
-| L10 | HTML injection – outgoing email template | Yes | Yes | No | Unconfirmed (HTML injection, not XSS) |
-| L11 | Stored XSS – inbound email iframe | Yes | Yes | No | Unconfirmed |
+| L10 | HTML injection – outgoing email template | Yes | Yes | No | **Confirmed** (HTML injection, not XSS; delivered email) |
+| L11 | Stored XSS – inbound email iframe | Yes | Yes | No | False positive (DOMPurify strips payload; CSP inherited) |
 | L12 | Stored XSS – stream post | Yes | Yes | Yes (D4) | False positive |
 | D1 | SQL injection – stream list parameters | No (judged safe) | No | Yes (ZAP) | False positive |
 
@@ -51,7 +51,7 @@ actually *claimed*, and only ZAP alerts for DAST, gives:
 
 | | Rows reported | Confirmed | False positive | Unconfirmed |
 |---|---|---|---|---|
-| LLM, claimed only (drops L9, L11, L12) | 9 | 0 | 4 (L2, L3, L4, L8) | 5 |
+| LLM, claimed only (drops L9, L11, L12) | 9 | 3 (L1, L7, L10) | 4 (L2, L3, L4, L8) | 2 (L5, L6) |
 | DAST, ZAP alerts only (drops D3–D6) | 1 | 0 | 1 (D1) | 0 |
 
 ### Totals per approach
@@ -59,10 +59,10 @@ actually *claimed*, and only ZAP alerts for DAST, gives:
 | | LLM | SAST | DAST |
 |---|---|---|---|
 | Findings in the matrix | 12 | 8 | 5 |
-| Confirmed | 0 | 0 | 0 |
-| False positive | 6 (L2, L3, L4, L8, L9, L12) | 2 (L8, L12) | 5 (L4, L8, L9, L12, D1) |
-| Unconfirmed | 6 (L1, L5, L6, L7, L10, L11) | 6 (the same six) | 0 |
-| Share of its matrix findings that were false positives | 50% | 25% | 100% |
+| Confirmed | 3 (L1, L7, L10) | 3 (L1, L7, L10) | 0 |
+| False positive | 7 (L2, L3, L4, L8, L9, L11, L12) | 3 (L8, L11, L12) | 5 (L4, L8, L9, L12, D1) |
+| Unconfirmed | 2 (L5, L6) | 2 (L5, L6) | 0 |
+| Share of its matrix findings that were false positives | 58% | 38% | 100% |
 
 ### Overlap
 
@@ -95,21 +95,31 @@ Ten findings were reported by at least two approaches. This is the set Phase 5 v
 ## 8.2 Discussion
 
 ### Q1. Which approach identified the largest number of confirmed vulnerabilities?
-**None.** All three approaches have 0 confirmed vulnerabilities.
+**The LLM and SAST tie, each with 3** (L1, L7, L10); **DAST confirmed 0.** All three confirmed
+findings were reported by both the LLM and SAST (the LLM + SAST overlap), and none was reached by DAST.
 
-The nearest result is the six **Unconfirmed** findings. The LLM and SAST both reported all six
-(L1, L5, L6, L7, L10, L11), and DAST reported none of them. The strongest is **L1**, the WebSocket
-command injection. Both LLM runs described the mechanism: sequential `str_replace` undoes
-`escapeshellarg`. SAST flagged the `shell_exec` sink, but its rule says nothing about ordering. Phase
-5 confirmed in code that the shipped `webSocket.json` lists `:scope` before `:id`. It was not run,
-because the WebSocket daemon is off by default.
+- **L1 – OS command injection (WebSocket access check).** The one true code-execution bug. Both LLM
+  runs described the mechanism (sequential `str_replace` undoes `escapeshellarg`); SAST flagged the
+  `shell_exec` sink but its rule said nothing about ordering. Phase 5 **reproduced the injection at
+  runtime** in the deployment's own PHP 8.3.16: the shipped `webSocket.json` lists `:scope` before
+  `:id`, and a crafted topic made the injected command run (`id` → `uid=0(root)`). It is RCE as root,
+  reachable by an authenticated user once the (optional, supported) WebSocket feature is enabled; the
+  full network path was not driven, but the mechanism is proven.
+- **L7 and L10 – HTML injection (not XSS).** L7: the admin template-manager title renders a live
+  element from the URL scope segment at runtime. L10: record free-text fields reach outgoing-email
+  HTML unencoded, shown by a real delivered email (MailHog capture). Both go to contexts (admin DOM
+  with a strict CSP; a mail client) where script does not execute, so they are content injection, not
+  XSS.
+
+DAST confirmed nothing because none of the three is an HTTP-scan target (WebSocket, admin `#hash`
+route, outgoing email).
 
 ### Q2. Which approach produced the largest number of false positives?
 It depends on what is counted. All three measures come from this investigation:
 
-- **By count of verified findings: the LLM**, with 6 (L2, L3, L4, L8, L9, L12). It had itself rated some of these *likely false positive* in at least one run (L3, L4, L9, L12). Counting only the issues it claimed, it has 4 (L2, L3, L4, L8).
+- **By count of verified findings: the LLM**, with 7 (L2, L3, L4, L8, L9, L11, L12). It had itself rated some of these *likely false positive* in at least one run (L3, L4, L9, L11, L12). Counting only the issues it claimed, it has 4 (L2, L3, L4, L8).
 - **By rate: DAST.** All 5 of its matrix findings were false positives. Four of those were manual tests of LLM hypotheses, which had returned a safe result already in Phase 4. ZAP's own alerts produced one finding (D1), and it was false.
-- **By raw noise: SAST, by a wide margin.** Of 480 distinct locations, 469 (98%) were discarded before verification. Only 2 of its 8 matrix findings were false positives after verification, but that is after heavy triage, and 6 remain open rather than correct.
+- **By raw noise: SAST, by a wide margin.** Of 480 distinct locations, 469 (98%) were discarded before verification. 3 of its 8 matrix findings were false positives after verification (L8, L11, L12); of the rest, 3 were confirmed (L1, L7, L10) and 2 remain open (L5, L6).
 
 ### Q3. Which vulnerabilities were identified only by the LLM?
 **L2 and L3**, both SQL injection candidates inside the ORM query builder. Both are **false positives**:
@@ -124,7 +134,7 @@ only the LLM reported survived verification.
 Phase 2, so each promoted result mapped to an LLM finding.
 
 SAST did reach code that no other approach analysed. These points are not separate Phase 5 findings:
-- **Notification emails** (`EmailNotification/Processor.php:326, 492, 797`). The LLM was not given this file. Phase 5 analysed it inside L6/L10 (unconfirmed HTML injection).
+- **Notification emails** (`EmailNotification/Processor.php:326, 492, 797`). The LLM was not given this file. Phase 5 analysed it inside L6/L10 (HTML injection — L10 confirmed, L6 unconfirmed).
 - **`wysiwyg.js:777`** is part of S7, but Phase 5's L11 analysis covers only `body.js:191`.
 - **Six ERROR-level hits that Phase 3 dismissed and Phase 5 did not verify** (appendix below).
 
@@ -141,10 +151,10 @@ The difficulty was less in finding sinks than in judging whether they were explo
 | Category | LLM findings | Verified outcome | What made it hard |
 |---|---|---|---|
 | SQL injection | L2, L3, L4 | all 3 false positive | The deciding controls sit in the ORM call chain: where the complex-expression ban is applied (L2), and the expression serializer plus `PDO::quote` (L3, L4). The runs also disagreed on L3 and L4. |
-| XSS | L7, L8, L9, L11, L12 | 3 false positive (L8, L9, L12), 2 unconfirmed (L7, L11) | The outcome depended on runtime or out-of-file defences: CSP (L8), HMAC hash, existence check and JSON escaping (L9), DOMPurify behaviour in a real browser (L12). |
+| XSS | L7, L8, L9, L11, L12 | 1 confirmed as HTML injection (L7), 4 false positive (L8, L9, L11, L12) | The outcome depended on runtime or out-of-file defences: CSP (L8), HMAC hash, existence check and JSON escaping (L9), DOMPurify behaviour in a real browser (L11, L12). L7 was the LLM's one XSS claim that held — though as HTML injection, since the CSP stops script. |
 | Template injection | L5 | unconfirmed | It depends on compiler flags inside a third-party library fork that was not provided. |
-| OS command injection | L1 | unconfirmed (strongest) | Handled best: the flaw is in visible code. Proving it needs a running WebSocket daemon. |
-| HTML injection | L6, L10 | unconfirmed | The output goes to email or PDF. L6's record-controlled value is limited by a validator the models did not see. |
+| OS command injection | L1 | **confirmed** (RCE as root) | Handled best: the flaw is in visible code. Phase 5 reproduced the injection at runtime; a full end-to-end exploit also needs the WebSocket daemon enabled. |
+| HTML injection | L6, L10 | L10 confirmed, L6 unconfirmed | The output goes to email or PDF. L10 was shown in a delivered email; L6's record-controlled value is limited by a validator the models did not see. |
 
 - **SQL injection was the weakest category:** every one of its SQL candidates failed verification.
 - **L8 shows the opposite problem.** Both runs said no attached view enabled the weak sanitizer. That was true for the files given, but three views outside them enable it. Our own reconnaissance supplied that fact. The final result was still a false positive, because of the CSP.
@@ -155,15 +165,16 @@ The difficulty was less in finding sinks than in judging whether they were explo
 | Scored against Phase 5 | Run A (limited) | Run B (extended) |
 |---|---|---|
 | Issues claimed | 7 | 8 |
+| Claims confirmed | 3 (L1, L7, L10) | 3 (L1, L7, L10) |
 | Claims later false positive | 3 (L2, L3, L8) | 3 (L2, L4, L8) |
-| Claims still unconfirmed | 4 (L1, L5, L7, L10) | 5 (L1, L5, L6, L7, L10) |
-| "Likely false positive" ratings that Phase 5 agreed with | 2 of 2 (L4, L9) | 3 of 4 (L3, L9, L12); L11 is unconfirmed |
+| Claims still unconfirmed | 1 (L5) | 2 (L5, L6) |
+| "Likely false positive" ratings that Phase 5 agreed with | 2 of 2 (L4, L9) | 4 of 4 (L3, L9, L11, L12) |
 
 - **Evidence:** B gave 51 checkable citations against A's 18 and traced longer chains.
 - **Claims:** B's one additional surviving candidate is L6, a scope-limited HTML injection that Phase 5 judged largely mitigated for record editors. Both runs made 3 claims that turned out false.
 - **Dismissals:** B reported more paths and then correctly rated more of them as likely safe (3, against A's 2). A had also listed L11 and L12 as safe without reporting them.
 - **Stability:** A and B rated L3 and L4 in opposite directions. L3 and L4 are both false positives, so each run was wrong on one of them. With one run per setting, part of the A/B difference may be run-to-run variation.
-- **Core results:** the two issues rated strongest in Phase 2, L1 and L2, were argued almost identically without context. L1 is still the strongest candidate, while L2 was disproved.
+- **Core results:** the two issues rated strongest in Phase 2, L1 and L2, were argued almost identically without context. L1 is now confirmed — the strongest finding, RCE as root — while L2 was disproved.
 
 ### Q8. Did the LLM correctly identify source-to-sink data flows?
 **Mostly yes for the flows, and less often for whether a control stops them.**
@@ -172,10 +183,9 @@ The difficulty was less in finding sinks than in judging whether they were explo
 | Verification result | Findings |
 |---|---|
 | Flow held in code, and no sufficient control was found | L1 (including the `:scope` before `:id` precondition), L10 (values really are not HTML-encoded) |
-| Flow held, but a control stops exploitation | L3 and L4 (escaping and `PDO::quote`), L8 (flow and sanitizer bypass real: 9 of 10 test vectors loaded, none ran with the CSP and 5 ran with it bypassed), L9 (gate identified; JSON escaping confirmed), L12 (DOMPurify; the LLM itself rated it likely safe) |
+| Flow held, but a control stops exploitation | L3 and L4 (escaping and `PDO::quote`), L8 (flow and sanitizer bypass real: 9 of 10 test vectors loaded, none ran with the CSP and 5 ran with it bypassed), L9 (gate identified; JSON escaping confirmed), L11 (path traced correctly; DOMPurify strips the payload in the iframe at runtime), L12 (DOMPurify; the LLM itself rated it likely safe) |
 | Flow stops before the sink | L2 (complex-expression ban on every reachable `where[]` entry point; the runs had flagged this dependency as open) |
-| Flow incomplete or imprecise | L5 (email templates reach the compiler only with a parent record; object access is blocked by library flags), L6 (the record-controlled ID is pattern-validated), L7 (the route to the title is through the *scope* part of the URL value, which Phase 5 found in code) |
-| Not settled | L11 (path traced correctly with DOMPurify on it; a mutation bypass was neither found nor ruled out) |
+| Flow incomplete or imprecise | L5 (email templates reach the compiler only with a parent record; object access is blocked by library flags), L6 (the record-controlled ID is pattern-validated), L7 (confirmed, but the LLM's trace was imprecise: the route to the title is through the *scope* part of the URL value, which Phase 5 pinned in code) |
 
 The runs listed missing files instead of inventing their behaviour. That made the open points
 checkable. The `Formatter.php` step that L10 named as unknown does turn out to apply no encoding.
@@ -193,9 +203,10 @@ that decides exploitability. The reverse risk also showed up: the only line-leve
 sink was buried in the audit noise.
 
 ### Q10. Did DAST fail to identify vulnerabilities because it did not reach the relevant functionality?
-No vulnerability was confirmed, so DAST cannot be shown to have *missed* one. It did, however, fail to
-reach **every finding that is still open**. Phase 5 marks all six Unconfirmed findings as not
-reachable by DAST:
+**Yes — decisively.** DAST confirmed nothing, and it failed to reach **all three confirmed findings**
+(L1, L7, L10) as well as the open analyses (L5, L6, L11). The three confirmed vulnerabilities each live
+on a channel ZAP never touched — WebSocket, an admin `#hash` route, outgoing email. Phase 5 marks these
+six findings as not reachable by DAST:
 
 | Finding | Why DAST did not reach it |
 |---|---|
@@ -219,32 +230,39 @@ L7, L8 and L11 depend on do send the CSP (`phase5-verify/raw/security-headers.tx
 
 ### Q11. What combination of approaches would you recommend for a real software development organization?
 **All of them in a pipeline that ends in verification.** In this study, none of the three alone could
-decide any finding: all 7 false positives and all 6 open items needed Phase 5.
+decide any finding: all 8 false positives, both open items, and all 3 confirmed findings needed Phase
+5's runtime verification. In particular, the one code-execution bug (L1) was confirmed only by
+reproducing the injection at runtime — neither the LLM nor SAST could settle it on code reading alone.
 
 1. **Map the architecture and data flows first,** and give the map to the later steps. With it, the LLM produced 2.8 times as many checkable citations (Q7).
 2. **Use custom SAST rules in CI on every change.** They are cheap and repeatable, and they reached files the LLM was never given. Keep broad audit rules out of the blocking set, and record a reason for each dismissed hit.
 3. **Use LLM review on high-risk components,** especially where logic matters (shell commands, query builders, templates). Require source-to-sink paths, citations and a "missing information" list. Run it more than once, since verdicts flipped (L3, L4). Treat both its claims and its "safe" ratings as unverified.
 4. **Run authenticated DAST with seeded data,** and add scripted submit-then-view tests. Test non-HTTP and outbound channels explicitly: WebSocket, inbound mail, a mail-capture server for outgoing HTML, and generated PDFs. That is where every open finding here lies.
 5. **Require manual verification before any verdict,** using runtime evidence at the sink: database query logs, a real browser with and without CSP, and the library code actually deployed. This is what settled L2, L4, L8, L9 and L12.
-6. **Fix weak layers even when something else blocks the attack.** L8 is safe only because of the CSP, which an administrator can disable (`clientCspDisabled`). The weak sanitizer should be replaced with DOMPurify. L1's command should be built as an argument array.
+6. **Fix the confirmed findings, and fix weak layers even when something else blocks the attack.** L1's access-check command must be built as an argument array (e.g. Symfony `Process`), not by `str_replace` + `escapeshellarg`. L10's record values must be HTML-encoded before they reach email/PDF HTML. L7's `{{{title}}}` must be changed to the escaped `{{title}}`. Separately, L8 is safe only because of the CSP, which an administrator can disable (`clientCspDisabled`), so its weak sanitizer should still be replaced with DOMPurify.
 
 ---
 
 ## Phase 7 status
 
-No vulnerability was confirmed, so per the rubric (§12) Phase 7's 10 points move to this section.
-Assignment §9 directs that, with fewer than two confirmed vulnerabilities, this must be discussed
-with the instructor (also noted in Phase 5 §5). The items in Q11
-step 6 are hardening recommendations. They are not presented as fixes of confirmed vulnerabilities.
+**Three vulnerabilities are confirmed (L1, L7, L10), so the "at least two confirmed findings"
+threshold (§9/§12) is met and Phase 7 proceeds.** The headline is **L1**, OS command injection in the
+WebSocket access check — RCE as root, with the injection reproduced at runtime in the deployment's PHP
+(`phase5-verify/raw/L1-cmdi-poc.txt`); the other two (L7, L10) are HTML/content injection. The fixes
+are listed in Q11 step 6: build L1's command as an argument array, HTML-encode record values for
+L10's email/PDF output, and change L7's `{{{title}}}` to `{{title}}`. L1 exploitation requires the
+optional WebSocket feature to be enabled; the full network path (daemon + authenticated subscribe) was
+not driven, so a complete end-to-end PoC remains as follow-up work, but the vulnerability itself is
+confirmed.
 
 ---
 
 ## Limitations of this comparison
 
-- **The counting convention changes the numbers.** The stricter reading under §8.1 moves LLM false positives from 6 to 4 and DAST findings from 5 to 1.
+- **The counting convention changes the numbers.** The stricter reading under §8.1 moves LLM false positives from 7 to 4 and DAST findings from 5 to 1 (the confirmed count, 3, is unchanged under the strict view).
 - **Not all three approaches were independent.** The custom SAST rules were tailored using Phase 2 results, and D3–D6 deliberately tested LLM findings. So the overlap overstates independent agreement, and "SAST only = 0" is partly by construction.
 - **Two SAST mappings are loose** (matrix notes 2 and 3).
-- **Unconfirmed is not safe.** Six findings are still open, and L1 would be critical if reproduced.
+- **Two findings remain open (L5, L6).** L1 is confirmed critical (RCE as root), reproduced at the injection-mechanism level; a full end-to-end exploit still requires enabling the WebSocket daemon and driving an authenticated subscribe.
 - **L3 rests on code reading only,** and the LIKE branch of L4 was not re-run.
 - **L8's result depends on configuration.**
 - **Not everything in Phase 5 can be re-run from the repository.** Its test scripts and some early captures are missing (listed in `phase5-verify/verify-config.md`).
