@@ -1,0 +1,35 @@
+Semgrep 1.186.0 (before) / 1.186.0 (after), Phase 3 custom rules, same extracted copy of edc39c2
+Total findings: before 499, after 496, difference -3
+
+Per rule (before -> after):
+  handlebars-triple-stash-audit         416 ->  415
+  handlebars-triple-stash-targeted        5 ->    4
+  js-dom-xss-sink                        67 ->   67
+  lightncandy-compile-nonliteral          1 ->    1
+  php-dangerous-exec-nonliteral           4 ->    3
+  php-email-html-injection                6 ->    6
+
+Hits in the three patched files:
+
+  application/Espo/Core/WebSocket/Pusher.php  (L1)
+    before: php-dangerous-exec-nonliteral :123
+    before: php-dangerous-exec-nonliteral :414
+    after : php-dangerous-exec-nonliteral :426
+
+  application/Espo/Tools/EmailTemplate/Formatter.php  (L10)
+    before: php-email-html-injection :127
+    after : php-email-html-injection :127
+
+  client/res/templates/admin/template-manager/edit.tpl  (L7)
+    before: handlebars-triple-stash-audit :2
+    before: handlebars-triple-stash-targeted :2
+    before: handlebars-triple-stash-audit :19
+    before: handlebars-triple-stash-targeted :19
+    before: handlebars-triple-stash-audit :25
+    before: handlebars-triple-stash-targeted :25
+    after : handlebars-triple-stash-audit :19
+    after : handlebars-triple-stash-targeted :19
+    after : handlebars-triple-stash-audit :25
+    after : handlebars-triple-stash-targeted :25
+
+Hits outside the patched files identical before and after: yes

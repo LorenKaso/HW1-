@@ -32,5 +32,5 @@ git -c user.name=retest -c user.email=retest@localhost commit -qam "Phase 7 patc
 scan semgrep-after                                               # patched
 
 cp "$WORK/semgrep-before.json" "$WORK/semgrep-after.json" "$WORK/semgrep-after.txt" "$OUT/"
-cd "$HW1" && python -I phase7-remediation/sast-retest/compare.py > phase7-remediation/sast-retest/retest-summary.txt
+cd "$HW1" && PYTHONIOENCODING=utf-8 python -I phase7-remediation/sast-retest/compare.py > phase7-remediation/sast-retest/retest-summary.txt
 cat phase7-remediation/sast-retest/retest-summary.txt

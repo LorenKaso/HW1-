@@ -24,7 +24,7 @@ The assignment requires **one PDF report** in the §11 template structure. It do
 - [ ] 8 Comparison: `phase6-compare/comparison.md`.
 - [ ] 9 Remediation: content is done in `phase7-remediation/` (L1 argv + Symfony `Process`, L7
       `{{{title}}}` → `{{title}}`, L10 `htmlspecialchars` in `Formatter`; after-fix runtime checks in
-      `phase5-verify/raw/*-fix-after.*`; Semgrep re-run in `phase7-remediation/sast-retest/`). Still to do:
+      `phase5-verify/raw/*-fix-after.*`; Semgrep re-run in `phase7-remediation/sast-retest/`: 499 → 496, L1 `:123` and L7 `edit.tpl:2` hits gone, L10 `Formatter.php:127` still matched by the `nl2br($X)` pattern). Still to do:
       carry it into the PDF, plus the hardening recommendations (L8 sanitizer, notification-email `{{{post}}}`,
       WYSIWYG sanitizer for `Formatter.php:120`).
 - [ ] 10 Conclusions and Recommendations: most effective approach, LLM limitations, SAST/DAST contribution,

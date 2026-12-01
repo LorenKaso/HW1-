@@ -17,8 +17,9 @@ PATCHED = {
 
 def load(name):
     data = json.loads((HERE / name).read_text(encoding="utf-8"))
-    hits = [(r["check_id"].split(".")[-1], r["path"].removeprefix("espocrm/"), r["start"]["line"],
-             r["extra"]["lines"].strip()) for r in data["results"]]
+    # Semgrep CE without login redacts extra.lines ("requires login"), so the code column is left out.
+    hits = [(r["check_id"].split(".")[-1], r["path"].removeprefix("espocrm/"), r["start"]["line"])
+            for r in data["results"]]
     return data.get("version"), hits
 
 
@@ -39,9 +40,9 @@ for path, finding in PATCHED.items():
         rows = [h for h in hits if h[1] == path]
         if not rows:
             print(f"    {label}: none")
-        for rule, _, line, code in rows:
-            print(f"    {label}: {rule} :{line}  {code[:110]}")
+        for rule, _, line in rows:
+            print(f"    {label}: {rule} :{line}")
 
-outside = lambda hits: sorted((h[0], h[1], h[2]) for h in hits if h[1] not in PATCHED)
+outside = lambda hits: sorted(h for h in hits if h[1] not in PATCHED)
 same = outside(before) == outside(after)
 print(f"\nHits outside the patched files identical before and after: {'yes' if same else 'NO'}")

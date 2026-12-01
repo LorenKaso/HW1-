@@ -180,6 +180,31 @@ and no Phase 5 or Phase 6 classification is changed.
 
 ---
 
+## SAST re-test (Semgrep, before vs. after the patch)
+
+§9 step 7 asks for the relevant SAST/DAST test to be re-run. The runtime re-tests are in each section
+above (step 7). The SAST re-run used the Phase 3 tool and rules unchanged: Semgrep CE 1.186.0 (same
+pinned image digest), the 7 custom rules in `phase3-sast/custom-rules/`, same flags. Both scans ran on
+the same extracted copy of `edc39c2`: first unpatched, then with `espocrm-remediation.patch` applied, so
+the patch is the only difference. The unpatched scan reproduces Phase 3 exactly (499 findings, 4,143
+targets). Scripts: `sast-retest/run_retest.sh`, `sast-retest/compare.py`; output:
+`sast-retest/semgrep-before.json`, `semgrep-after.json`, `semgrep-after.txt`, and the comparison
+`sast-retest/retest-summary.txt` (run 2026-12-01).
+
+| Finding | Rule | Before | After | Reading |
+|---|---|---|---|---|
+| L1 | `php-dangerous-exec-nonliteral` | `Pusher.php:123` and `:414` | `:426` only | The `:123` sink (S1, the confirmed L1 breakout) is gone: there is no `shell_exec` left in that path. `:426` is the unchanged authToken sink (`:414` before, shifted by the 12 added lines), which Phase 5 judged safe because of the `[A-Za-z0-9-]` allow-list. |
+| L7 | `handlebars-triple-stash-targeted` + `-audit` | `edit.tpl:2`, `:19`, `:25` | `:19`, `:25` | The `{{{title}}}` hit at `:2` (S4) is gone. `:19`/`:25` are the child-view placeholders `{{{subjectField}}}`/`{{{bodyField}}}`, dismissed in Phase 3 and unchanged by design. |
+| L10 | `php-email-html-injection` | `Formatter.php:127` | `Formatter.php:127` | **Still flagged, now a false positive.** The rule is a plain pattern match on `nl2br($X)`; the line is now `nl2br(htmlspecialchars($value, ENT_QUOTES, 'UTF-8'))`, which the rule cannot tell apart. The runtime re-test (L10 step 7) is the evidence that the fix works. A `pattern-not: nl2br(htmlspecialchars(...))` would clear it. |
+
+Totals: 499 → 496 (`php-dangerous-exec-nonliteral` 4 → 3, `handlebars-triple-stash-targeted` 5 → 4,
+`handlebars-triple-stash-audit` 416 → 415). Every hit outside the three patched files is identical
+before and after, so the patch introduced no new SAST findings. Only one of the three fixes is
+undetectable to the rule set (L10). That is the Phase 3/6 limitation again: a pattern rule sees the sink
+but not the encoder around it.
+
+---
+
 ## Applying the fixes
 
 From the repository root, initialize EspoCRM at the pinned 9.0.0 commit and apply the patch.
