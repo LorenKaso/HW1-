@@ -7,3 +7,7 @@ Untitled Session.session*
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Build outputs: submission ZIP (python report/make_submission.py), print temp file
+dist/
+report/_print.pdf

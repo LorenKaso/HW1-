@@ -6,30 +6,35 @@ Phases 1–5 and the raw evidence: all counts and classifications match (3 Confi
 L1 (OS command injection, WebSocket) was moved from Unconfirmed to Confirmed on 2026-12-01 after its
 injection mechanism was reproduced at runtime in the deployment's PHP (`phase5-verify/raw/L1-cmdi-poc.txt`).
 
-## 1. Final report – the main missing deliverable (assignment §10, §11)
-The assignment requires **one PDF report** in the §11 template structure. It does not exist yet.
-- [ ] Cover page: group member names and IDs (not found anywhere in the repo).
-- [ ] 1 Executive Summary: app + version, technologies, LLM, SAST/DAST tools, findings per approach,
+## 1. Final report (assignment §10, §11) — built 2026-12-02
+`report/Final_Report.pdf` (155 pages) exists, in the §11 template structure, built by
+`python report/build_report.py` from `report/src/*.md` and the phase folders. Appendix J maps every
+template item to its section. The items below are done except where marked open.
+- [x] Cover page group member names and IDs (filled in 2026-12-02).
+- [x] Responsible-disclosure section removed from the report (team decision 2026-12-02: no time to contact the maintainers).
+- [x] The §2.3 deployment note (§3 below) is resolved in the report: §2.3 states `phase4-dast/compose.yaml`
+      + MailHog, and the embedded Phase 1 text is updated at build time (noted in report §3).
+- [x] 1 Executive Summary: app + version, technologies, LLM, SAST/DAST tools, findings per approach,
       number confirmed (3: L1, L7, L10), main conclusions, and a visualization (`phase6-compare/detection-overlap.png`).
-- [ ] 2 Application Selection and Description: 2.1 overview, 2.2 technology stack table
+- [x] 2 Application Selection and Description: 2.1 overview, 2.2 technology stack table
       (PHP 8.3.16, Slim 4, MariaDB 10.11, Apache 2.4.62, Backbone/Handlebars, DOMPurify 2.5.6, LightnCandy fork),
       2.3 installation (`docker compose -f phase4-dast/compose.yaml -p hw1 up -d`), 2.4 the 5 components from the proposal.
-- [ ] 3 Architecture and Attack Surface: reuse Phase 1 HTML/PDF as is.
-- [ ] 4 LLM: config table, Exp A, Exp B, comparison, findings table (from `phase2-llm/`).
-- [ ] 5 SAST: tool/config, results, findings table, analysis (from `phase3-sast/`).
-- [ ] 6 DAST: tool/config, exploration, results, manual tests, findings table (from `phase4-dast/`).
-- [ ] 7 Independent Verification: one block per finding in the template fields
+- [x] 3 Architecture and Attack Surface: reuse Phase 1 HTML/PDF as is.
+- [x] 4 LLM: config table, Exp A, Exp B, comparison, findings table (from `phase2-llm/`).
+- [x] 5 SAST: tool/config, results, findings table, analysis (from `phase3-sast/`).
+- [x] 6 DAST: tool/config, exploration, results, manual tests, findings table (from `phase4-dast/`).
+- [x] 7 Independent Verification: one block per finding in the template fields
       (Reported by / type / file and line / source / sink / data flow / controls / procedure / evidence /
       classification / impact / remediation) – content is in `phase5-verify/comparison.md` and `findings.csv`.
-- [ ] 8 Comparison: `phase6-compare/comparison.md`.
-- [ ] 9 Remediation: content is done in `phase7-remediation/` (L1 argv + Symfony `Process`, L7
+- [x] 8 Comparison: `phase6-compare/comparison.md`.
+- [x] 9 Remediation: content is done in `phase7-remediation/` (L1 argv + Symfony `Process`, L7
       `{{{title}}}` → `{{title}}`, L10 `htmlspecialchars` in `Formatter`; after-fix runtime checks in
       `phase5-verify/raw/*-fix-after.*`; Semgrep re-run in `phase7-remediation/sast-retest/`: 499 → 496, L1 `:123` and L7 `edit.tpl:2` hits gone, L10 `Formatter.php:127` still matched by the `nl2br($X)` pattern). Still to do:
       carry it into the PDF, plus the hardening recommendations (L8 sanitizer, notification-email `{{{post}}}`,
       WYSIWYG sanitizer for `Formatter.php:120`).
-- [ ] 10 Conclusions and Recommendations: most effective approach, LLM limitations, SAST/DAST contribution,
+- [x] 10 Conclusions and Recommendations: most effective approach, LLM limitations, SAST/DAST contribution,
       what was missed, recommended workflow.
-- [ ] 11 Appendices: exact prompts (`phase2-llm/prompts/shared.md`, `context-B.md`, file list), full LLM responses,
+- [x] 11 Appendices: exact prompts (`phase2-llm/prompts/shared.md`, `context-B.md`, file list), full LLM responses,
       SAST output, ZAP report, request/response logs (`phase5-verify/raw/*.txt`), source excerpts, screenshots,
       deployment/reproduction steps, commit hash `edc39c229c67cfe2198bed98a229a3719aeb01b2` (tag 9.0.0).
 - [~] State clearly which findings are tool output and which were independently verified. (Stated in
@@ -38,7 +43,7 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       It also states which material is raw tool output and which is independently verified (covers the item below).
 
 ## 2. Decisions / actions for the team
-- [ ] **Responsible disclosure (§1.1):** L1 is now confirmed (OS command injection, RCE as root when
+- [x] ~~**Responsible disclosure (§1.1):**~~ *Decided 2026-12-02: not done before submission.* L1 is now confirmed (OS command injection, RCE as root when
       WebSocket is enabled) and should be reported privately to the EspoCRM maintainers before anything is
       published, along with L7/L10 (HTML injection) and the weak L8 sanitizer. Record in the report whether
       this was done. Keep the repository private until then.
@@ -47,7 +52,7 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       longer applies; confirm with the instructor how Phase 7 should be submitted.
 
 ## 3. Open inconsistencies (left unchanged on purpose)
-- [ ] **Report §2.3 note (do NOT edit Phase 1; a prior Phase 1 edit was reverted in `39fe373`).** Phase 1
+- [x] **Report §2.3 note (do NOT edit Phase 1; a prior Phase 1 edit was reverted in `39fe373`).** Phase 1
       (`notes.md:6-7`, `Phase1_Section3_EspoCRM.html:169`) says deployment uses `docker/docker-compose.yml`
       with an added GreenMail container (SMTP 3025 / IMAP 3143). Verified state (2026-12-01): no
       `docker/docker-compose.yml` exists in the repo; the actual deployment is `phase4-dast/compose.yaml`
@@ -80,6 +85,11 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       `phase4-dast/raw/2026-11-29-ZAP-Report-localhost.html` (not left under `C:\Users\ASUS`).
 
 ## 4. Changes made in this round (for review)
+- **Final report (2026-12-02):** added `report/` (sources, builder, HTML, PDF). While building it, two
+  rows of `phase5-verify/findings.csv` (L1, L2) turned out to be malformed CSV: their
+  `verification_basis` field contained unquoted commas, so L1 had 13 fields and L2 had 12, instead of 11.
+  The fields were re-joined and quoted. No text changed, and `make_chart.py` still passes all 6 checks.
+  The builder now refuses malformed CSV rows.
 - **MailHog in the deployment (2026-12-02):** MailHog was added to `phase4-dast/compose.yaml` (`ca6d654`) and
   its SMTP setup was documented in `phase5-verify/verify-config.md` (`e4a1128`). The text that describes the
   deployment now says so: `README.md` (deploy + L10 reproduction), `phase4-dast/dast-config.md` (target

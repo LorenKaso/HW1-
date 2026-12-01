@@ -5,7 +5,8 @@ Target application: **EspoCRM 9.0.0** (open-source CRM, PHP), commit
 [`espocrm/`](espocrm/) for reference; all analysis of it lives in the `phaseN-*` folders.
 
 This repository holds the per-phase working material (evidence, scripts, tables). The single PDF report
-required by the assignment (§10/§11) is assembled from these folders — see **Status** below.
+required by the assignment (§10/§11) is **[`report/Final_Report.pdf`](report/Final_Report.pdf)**, built from
+these folders by `python report/build_report.py` — see **Status** below.
 
 ## Headline result
 
@@ -51,6 +52,7 @@ The assignment distinguishes raw tool output from verified findings. In this rep
 | 5 Verification | [`phase5-verify/`](phase5-verify/) | Per-finding §7.1 verification, runtime evidence (`raw/`), `findings.csv`, environment (`verify-config.md`). **Authoritative verdicts.** |
 | 6 Comparison | [`phase6-compare/`](phase6-compare/) | Cross-approach matrix, discussion (§8), chart generator and `detection-overlap.png`. |
 | 7 Remediation | [`phase7-remediation/`](phase7-remediation/) | Fixes for the three confirmed findings (L1, L7, L10): `remediation.md` (§9 steps 1–8 per finding), `espocrm-remediation.patch`, and the Semgrep re-run on the patched code (`sast-retest/`). After-fix runtime evidence is in `phase5-verify/raw/*-fix-after.*`. |
+| Final report | [`report/`](report/) | `Final_Report.pdf` (and `.html`) in the §11 template structure, with appendices (prompts, responses, SAST/DAST output, request/response logs, source excerpts, screenshots, reproduction, patch) and a template-compliance checklist (Appendix J). Text in `src/*.md`; `build_report.py` generates the tables from the phase CSVs and reads source excerpts from the pinned commit. Needs Chrome or Edge and `pypdf`. |
 
 ## Tools and configuration
 
@@ -113,6 +115,8 @@ are not retained; the evidence they produced is in `phase5-verify/raw/` (see `ve
 - Phases 0–7 are complete and mutually consistent (`python phase6-compare/make_chart.py` passes all 6
   checks). With three confirmed findings, the "at least two confirmed" threshold (§9/§12) is met, and
   Phase 7 fixes L1, L7 and L10.
-- **Still open:** the single assembled PDF report (§10/§11), the cover page (group member names and IDs),
-  and the team decisions tracked in [`TODO.md`](TODO.md) (responsible disclosure of L1/L7/L10, and
-  confirming the Phase 7 submission form with the instructor).
+- The final report (§10/§11) is built: [`report/Final_Report.pdf`](report/Final_Report.pdf) (2026-12-02).
+- **Still open:** the team
+  decisions tracked in [`TODO.md`](TODO.md) (confirming the Phase 7 submission form with the instructor).
+  The team decided (2026-12-02) not to contact the EspoCRM maintainers before submission, and the report
+  has no disclosure section.
