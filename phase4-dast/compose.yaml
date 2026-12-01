@@ -26,6 +26,15 @@
     volumes:
       - espo-data:/var/www/html
 
+  # Lab mail sink for the L6/L10 outgoing-email HTML-injection test (Phase 5/7).
+  # EspoCRM outbound SMTP is pointed at mailhog:1025 at test time (admin Settings / data config);
+  # delivered mail is viewed at http://localhost:8025. SMTP 1025 is on the compose network only,
+  # intentionally NOT published to the host.
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
 volumes:
   db-data:
   espo-data:
