@@ -86,7 +86,7 @@ Ten findings were reported by at least two approaches. This is the set Phase 5 v
 | Raw output | 21 listed findings (A 9, B 12) | 499 hits at 480 `file:line` locations (16 ERROR, 67 WARNING, 416 INFO) | 25 alert types; 5 SQL injection instances in scope | 4 tests (D3–D6) |
 | After its own triage | 12 unique findings | 7 findings (S1–S7, 11 locations); 469 of 480 locations (98%) did not become one of S1–S7 | 2 alert groups (D1, D2) | 4 safe results |
 | What it covers | 32 selected files | whole repository, 4,143 files | 208 spidered URLs + 18 AJAX URLs | 4 chosen paths |
-| Triage and verification cost | 69 citations and 48 code blocks checked (0 invented); controls outside the files needed Phase 5 | largest triage load: 499 hits; no reason recorded for dismissed ERROR hits | small: few alerts, re-checked by hand | high per test |
+| Triage and verification cost | 69 citations and 48 code blocks checked (0 invented); controls outside the files needed Phase 5 | largest triage load: 499 hits; the 7 dismissed ERROR hits got a code-reading reason only (Phase 3 §3), no verification | small: few alerts, re-checked by hand | high per test |
 | Strength | found mechanisms that need application logic (L1 quoting order, L2, L6) | broad and repeatable; supported 8 of the 12 LLM findings | tests the running system | tests real defences |
 | Weakness | did not see controls outside its files | noisy; no SQL coverage; cannot see sanitizers or CSP | reached little of the relevant logic | covers only what someone thought of |
 
@@ -102,7 +102,8 @@ findings were reported by both the LLM and SAST (the LLM + SAST overlap), and no
   runs described the mechanism (sequential `str_replace` undoes `escapeshellarg`); SAST flagged the
   `shell_exec` sink but its rule said nothing about ordering. Phase 5 **reproduced the injection at
   runtime** in the deployment's own PHP 8.3.16: the shipped `webSocket.json` lists `:scope` before
-  `:id`, and a crafted topic made the injected command run (`id` → `uid=0(root)`). It is RCE as root,
+  `:id`, and a crafted topic made the injected command run (`id` → `uid=0(root)`). Because the official
+  image starts the WebSocket daemon as root (`docker-websocket.sh`, no privilege drop), it is RCE as root,
   reachable by an authenticated user once the (optional, supported) WebSocket feature is enabled; the
   full network path was not driven, but the mechanism is proven.
 - **L7 and L10 – HTML injection (not XSS).** L7: the admin template-manager title renders a live
@@ -172,7 +173,7 @@ The difficulty was less in finding sinks than in judging whether they were explo
 
 - **Evidence:** B gave 51 checkable citations against A's 18 and traced longer chains.
 - **Claims:** B's one additional surviving candidate is L6, a scope-limited HTML injection that Phase 5 judged largely mitigated for record editors. Both runs made 3 claims that turned out false.
-- **Dismissals:** B reported more paths and then correctly rated more of them as likely safe (3, against A's 2). A had also listed L11 and L12 as safe without reporting them.
+- **Dismissals:** B reported more paths and then correctly rated more of them as likely safe (4, against A's 2). A had also listed L11 and L12 as safe without reporting them.
 - **Stability:** A and B rated L3 and L4 in opposite directions. L3 and L4 are both false positives, so each run was wrong on one of them. With one run per setting, part of the A/B difference may be run-to-run variation.
 - **Core results:** the two issues rated strongest in Phase 2, L1 and L2, were argued almost identically without context. L1 is now confirmed — the strongest finding, RCE as root — while L2 was disproved.
 
@@ -246,11 +247,14 @@ reproducing the injection at runtime — neither the LLM nor SAST could settle i
 ## Phase 7 status
 
 **Three vulnerabilities are confirmed (L1, L7, L10), so the "at least two confirmed findings"
-threshold (§9/§12) is met and Phase 7 proceeds.** The headline is **L1**, OS command injection in the
+threshold (§9/§12) is met, and Phase 7 fixes all three** (`phase7-remediation/remediation.md`, patch
+`phase7-remediation/espocrm-remediation.patch`). The headline is **L1**, OS command injection in the
 WebSocket access check — RCE as root, with the injection reproduced at runtime in the deployment's PHP
 (`phase5-verify/raw/L1-cmdi-poc.txt`); the other two (L7, L10) are HTML/content injection. The fixes
-are listed in Q11 step 6: build L1's command as an argument array, HTML-encode record values for
-L10's email/PDF output, and change L7's `{{{title}}}` to `{{title}}`. L1 exploitation requires the
+follow Q11 step 6: L1's command is built as an argument array and run with Symfony `Process` (no
+shell), L10's record values are HTML-encoded for the email HTML context, and L7's `{{{title}}}` becomes
+`{{title}}`. Phase 7 re-tested each fix (L1: the same payload no longer runs; L7/L10: the markup shows
+as text) and re-ran the custom Semgrep rules on the patched code. L1 exploitation requires the
 optional WebSocket feature to be enabled; the full network path (daemon + authenticated subscribe) was
 not driven, so a complete end-to-end PoC remains as follow-up work, but the vulnerability itself is
 confirmed.
@@ -265,7 +269,7 @@ confirmed.
 - **Two findings remain open (L5, L6).** L1 is confirmed critical (RCE as root), reproduced at the injection-mechanism level; a full end-to-end exploit still requires enabling the WebSocket daemon and driving an authenticated subscribe.
 - **L3 rests on code reading only,** and the LIKE branch of L4 was not re-run.
 - **L8's result depends on configuration.**
-- **Not everything in Phase 5 can be re-run from the repository.** Its test scripts and some early captures are missing (listed in `phase5-verify/verify-config.md`).
+- **Not everything in Phase 5 can be re-run from the repository.** Apart from the two L1 harnesses, its test scripts were not retained; every captured result is in `phase5-verify/raw/` (listed in `phase5-verify/verify-config.md`).
 - **Each LLM experiment was run once.**
 
 ---

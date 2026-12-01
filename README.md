@@ -19,9 +19,10 @@ required by the assignment (§10/§11) is assembled from these folders — see *
 
 L7 and L10 are HTML/content injection, not XSS (their output contexts — a CSP-protected admin DOM and a
 mail client — do not execute script). **L1** is the one code-execution bug: its injection mechanism was
-reproduced at runtime in the deployment's own PHP 8.3.16 (`id` → `uid=0(root)`); exploitation requires the
-optional WebSocket feature to be enabled, and the full network path (daemon + authenticated subscribe) was
-not driven. Evidence: [`phase5-verify/raw/L1-cmdi-poc.txt`](phase5-verify/raw/L1-cmdi-poc.txt) and the
+reproduced at runtime in the deployment's own PHP 8.3.16 (`id` → `uid=0(root)`; the official image runs the
+WebSocket daemon as root); exploitation requires the optional WebSocket feature to be enabled, and the full
+network path (daemon + authenticated subscribe) was not driven. All three confirmed findings are fixed in
+Phase 7 ([`phase7-remediation/`](phase7-remediation/)). Evidence: [`phase5-verify/raw/L1-cmdi-poc.txt`](phase5-verify/raw/L1-cmdi-poc.txt) and the
 harness [`L1-cmdi-poc.php`](phase5-verify/raw/L1-cmdi-poc.php).
 
 ## Tool output vs. independently verified
@@ -49,6 +50,7 @@ The assignment distinguishes raw tool output from verified findings. In this rep
 | 4 DAST | [`phase4-dast/`](phase4-dast/) | ZAP config, `compose.yaml` deployment, manual tests, raw report/screenshots, `findings.csv`. |
 | 5 Verification | [`phase5-verify/`](phase5-verify/) | Per-finding §7.1 verification, runtime evidence (`raw/`), `findings.csv`, environment (`verify-config.md`). **Authoritative verdicts.** |
 | 6 Comparison | [`phase6-compare/`](phase6-compare/) | Cross-approach matrix, discussion (§8), chart generator and `detection-overlap.png`. |
+| 7 Remediation | [`phase7-remediation/`](phase7-remediation/) | Fixes for the three confirmed findings (L1, L7, L10): `remediation.md` (§9 steps 1–8 per finding), `espocrm-remediation.patch`, and the Semgrep re-run on the patched code (`sast-retest/`). After-fix runtime evidence is in `phase5-verify/raw/*-fix-after.*`. |
 
 ## Tools and configuration
 
@@ -85,15 +87,23 @@ docker run --rm --entrypoint php -v "$PWD/phase5-verify/raw:/t" -w /t \
   espocrm/espocrm:9.0.0-apache /t/L1-cmdi-poc.php
 ```
 
+**Apply the Phase 7 fixes and re-run the L1 after-fix check** (the patch applies cleanly to tag 9.0.0):
+
+```bash
+git -C espocrm apply --check ../phase7-remediation/espocrm-remediation.patch
+docker run --rm --entrypoint php -v "$PWD/phase5-verify/raw:/t" -w /t \
+  espocrm/espocrm:9.0.0-apache /t/L1-fix-after.php
+```
+
 Other phases are reproduced from the scripts in their folders (`phase2-llm/build_prompts.sh`,
 `phase3-sast/run_semgrep_custom.sh`). Some Phase 5 verification scripts ran from a scratch workspace and
 are not retained; the evidence they produced is in `phase5-verify/raw/` (see `verify-config.md`).
 
 ## Status
 
-- Phases 0–6 are complete and mutually consistent (`python phase6-compare/make_chart.py` passes all 6
-  checks).
+- Phases 0–7 are complete and mutually consistent (`python phase6-compare/make_chart.py` passes all 6
+  checks). With three confirmed findings, the "at least two confirmed" threshold (§9/§12) is met, and
+  Phase 7 fixes L1, L7 and L10.
 - **Still open:** the single assembled PDF report (§10/§11), the cover page (group member names and IDs),
-  and the team decisions tracked in [`TODO.md`](TODO.md) (responsible disclosure of L1/L7/L10, and the
-  Phase 7 submission form). With three confirmed findings, the "at least two confirmed" threshold (§9/§12)
-  is met, so Phase 7 proceeds with fixes for L1, L7 and L10.
+  and the team decisions tracked in [`TODO.md`](TODO.md) (responsible disclosure of L1/L7/L10, and
+  confirming the Phase 7 submission form with the instructor).

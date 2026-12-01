@@ -22,9 +22,11 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       (Reported by / type / file and line / source / sink / data flow / controls / procedure / evidence /
       classification / impact / remediation) – content is in `phase5-verify/comparison.md` and `findings.csv`.
 - [ ] 8 Comparison: `phase6-compare/comparison.md`.
-- [ ] 9 Remediation: three findings are confirmed, so give fixes for them — L1 (build the access-check
-      command as an argv array, not `str_replace` + `escapeshellarg`), L10 (HTML-encode record values before
-      email/PDF output), L7 (`{{{title}}}` → `{{title}}`) — plus hardening recommendations (e.g. the L8 sanitizer).
+- [ ] 9 Remediation: content is done in `phase7-remediation/` (L1 argv + Symfony `Process`, L7
+      `{{{title}}}` → `{{title}}`, L10 `htmlspecialchars` in `Formatter`; after-fix runtime checks in
+      `phase5-verify/raw/*-fix-after.*`; Semgrep re-run in `phase7-remediation/sast-retest/`). Still to do:
+      carry it into the PDF, plus the hardening recommendations (L8 sanitizer, notification-email `{{{post}}}`,
+      WYSIWYG sanitizer for `Formatter.php:120`).
 - [ ] 10 Conclusions and Recommendations: most effective approach, LLM limitations, SAST/DAST contribution,
       what was missed, recommended workflow.
 - [ ] 11 Appendices: exact prompts (`phase2-llm/prompts/shared.md`, `context-B.md`, file list), full LLM responses,
@@ -52,6 +54,17 @@ The assignment requires **one PDF report** in the §11 template structure. It do
       (MariaDB + EspoCRM only, no GreenMail), and the Phase 5 email tests (L6/L10) used MailHog as the mail
       sink, not GreenMail. §2.3 should state the real compose file and mail-capture tool. Left open because
       it is report prose, not a repo fix.
+- [x] **Phase 1 small citation errors — corrected in `Phase1_Section3_EspoCRM.html` on 2026-12-01** (line
+      numbers and the context-B path; the Backbone "to confirm" wording was left as is). The committed
+      `Phase1_Section3_EspoCRM.pdf` was NOT regenerated: it is the pre-revert print, which already has these
+      line numbers and also the corrected deployment text (`phase4-dast/compose.yaml`, GreenMail not used,
+      Backbone decoding confirmed) that the HTML lost in the `39fe373` revert. So HTML and PDF still differ
+      in those deployment/Backbone sentences; decide which version is final. Checked against `edc39c2`:
+      `view-helper.js` `<`-escape is `:706` (Phase 1 F4 says `:707`; Phase 5 L12 uses the correct `:706`);
+      `page-title.js` `.text()` is `:103` (Phase 1 §3.2 note says `:102`); `wysiwyg.js` `getValueForDisplay`→`sanitizeHtml`
+      is `:266-302` (Phase 1 F5 says `:270-300`); Phase 1's closing note points to `phase2-llm/context-B.md`, the file
+      is `phase2-llm/prompts/context-B.md`; Phase 1 says Backbone's route-param decoding is "to confirm in the
+      browser" — it was confirmed in Phase 5 (`phase5-verify/raw/L7-backbone-decode.txt`).
 - [x] Phase 1 F9 vs Phase 5 L1 authentication wording reconciled (2026-12-01): Phase 1 F9 was the precise
       version, so Phase 5 L1 (B. Source) was fixed to match it — Sink 2 (`authToken`, `:414`) is reachable
       **before** authentication but safe (allow-list); Sink 1 (topicId, `:123`, the confirmed breakout) needs an

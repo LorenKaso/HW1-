@@ -74,6 +74,11 @@ and no Phase 5 or Phase 6 classification is changed.
    is meant to carry rich HTML, so blind `htmlspecialchars` would corrupt legitimate formatting. The
    correct treatment is a server-side HTML **sanitizer** (allow-list), which needs a library and is
    out of scope for the two confirmed free-text sinks; recorded here as follow-up.
+   **Second residual (not patched):** the stream-notification emails in
+   `Tools/EmailNotification/Processor.php` (`:326`, `:492`, `:797`, the Semgrep S3 hits) print the post
+   through `{{{post}}}` after Michelf Markdown (`no_markup = false`) or `nl2br`. Phase 5 established
+   this path by code reading only (it was not the confirmed L10 vector), so it is left as a
+   recommendation: render posts with `no_markup = true` or sanitize the Markdown output.
 
 6. **Regression testing.** Sent an email from the same template with a benign
    `Account.description` ("Line one.\nLine two & <ok>."). Delivered `text/html`:
@@ -154,13 +159,24 @@ and no Phase 5 or Phase 6 classification is changed.
 6. **Regression testing.** With a legitimate `topicId = recordUpdate.Account.5a1b2c3d`, the builder
    produces clean discrete arguments
    `['command.php','AclCheck','--userId=…','--scope=Account','--id=5a1b2c3d','--action=read']`, which
-   the process receives unchanged — so a valid subscribe still runs the access check and returns its
-   result normally (`phase5-verify/raw/L1-fix-after.txt`, benign case). `php -l` on the modified file
-   passes.
+   the process receives unchanged (`phase5-verify/raw/L1-fix-after.txt`, case 1), so a valid
+   subscribe still passes the same arguments to the access check. `php -l` on the modified file
+   passes. (The access-check program itself, `command.php AclCheck`, was not run in the harness; it
+   is replaced by `printf`, which echoes the arguments it receives.)
 
-7. **After-fix runtime check.** Symfony Process received the lab input as a single literal argument, with no command side effects.
+7. **After-fix runtime check.** The harness runs the Phase 5 attack topic
+   `recordUpdate.:id.; id > /tmp/PWNED ; echo ` twice in the same container (PHP 8.3.16, the real
+   Symfony `Process` from the image's `vendor/`). Through the **original** logic, a positive control,
+   the injected `id` ran and created `/tmp/PWNED`. Through the **fixed** logic, the program received
+   `--scope=:id` and `--id=; id > /tmp/PWNED ; echo ` as two literal arguments, and `/tmp/PWNED` was
+   **not** created.
 
-8. **Evidence.** [Lab results](../phase5-verify/raw/L1-fix-after.txt) and [normal-subscription harness](../phase5-verify/raw/L1-fix-after.php).
+8. **Evidence.** [Lab results](../phase5-verify/raw/L1-fix-after.txt) and the
+   [harness](../phase5-verify/raw/L1-fix-after.php) (benign regression, attack payload before the fix,
+   and attack payload after the fix). Reproduce from the `HW1` folder:
+   `docker run --rm --entrypoint php -v "$PWD/phase5-verify/raw:/t" -w /t espocrm/espocrm:9.0.0-apache /t/L1-fix-after.php`.
+   As in Phase 5, the harness mirrors the patched builder and sink; the full WebSocket daemon was not
+   started.
 
 ---
 

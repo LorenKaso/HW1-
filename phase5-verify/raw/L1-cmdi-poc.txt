@@ -74,8 +74,14 @@ The shell reads --scope='' (empty), then ';' terminates the command, then
 correctly in isolation; the ordering of the sequential str_replace rewrote the
 quoted scope value, breaking its quoting. => CWE-78 OS command injection.
 
-The written file contains uid=0(root): the WebSocket daemon (websocket.php)
-runs as root in the shipped image, so successful injection is RCE as root.
+The written file contains uid=0(root). That uid is the harness's own user (the
+image's default user, since the image sets no USER); it is not a measurement of
+the daemon. The daemon's user was checked separately in the same image: the
+WebSocket entrypoint /usr/local/bin/docker-websocket.sh starts it with
+`/usr/local/bin/php /var/www/html/websocket.php` (line 338) and drops no
+privileges, and `docker image inspect` shows Config.User empty. So in the
+official Docker deployment the daemon runs as root and a successful injection
+is RCE as root. (A non-Docker install runs it as whichever user starts it.)
 
 REACHABILITY (assessed by reading config + image, not driven end-to-end)
 ------------------------------------------------------------------------

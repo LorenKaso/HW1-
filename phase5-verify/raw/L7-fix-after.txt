@@ -1,2 +1,16 @@
-L7 after-fix lab result (2026-12-01, headless Edge, shipped CSP).
-The Template Manager title displayed markup as literal text. The check recorded zero dialogs and zero CSP violations.
+L7 after-fix lab result (2026-12-01, headless Edge, admin, CSP as shipped).
+Fix under test: client/res/templates/admin/template-manager/edit.tpl:2  {{{title}}} -> {{title}}
+(phase7-remediation/espocrm-remediation.patch), deployed to the lab instance.
+
+Request: the same vector that rendered a live <b> element before the fix (raw/L7-template-manager.json):
+  #Admin/templateManager/name=notePost_<b>INJ77
+
+Result (screenshot raw/L7-fix-after.png):
+  - The page header reads the literal text  "Note about Post · <b>INJ77"  - the tag is shown as text,
+    not parsed, so no <b> element is created (before the fix the same URL produced a bold "INJ77").
+  - The view itself still renders normally: the template list, Save / Cancel / Reset to Default and the
+    subject/body editors are all present, so escaping the title did not break the page.
+  - 0 dialogs and 0 CSP violations were recorded.
+
+Not retained: the browser script and its JSON output for this after-fix run; the screenshot is the
+captured evidence.

@@ -14,7 +14,7 @@
 
 **Input difference:** ZAP tested the running application as a black box over HTTP, authenticated as admin; SAST read the source code; the LLM read 32 selected files.
 
-**Evidence:** raw output in `raw/` (History export, Spider URLs, Sites tree, the SQL injection alert, and the manual-verification screenshots); unique findings in `findings.csv`.
+**Evidence:** raw output in `raw/` (the exported ZAP HTML report, Spider URLs, Sites tree, the alert lists, and the manual-verification screenshots); unique findings in `findings.csv`.
 
 
 ## 1. Measurements
