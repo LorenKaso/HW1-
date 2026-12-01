@@ -116,7 +116,5 @@ are not retained; the evidence they produced is in `phase5-verify/raw/` (see `ve
   checks). With three confirmed findings, the "at least two confirmed" threshold (§9/§12) is met, and
   Phase 7 fixes L1, L7 and L10.
 - The final report (§10/§11) is built: [`report/Final_Report.pdf`](report/Final_Report.pdf) (2026-12-02).
-- **Still open:** the team
-  decisions tracked in [`TODO.md`](TODO.md) (confirming the Phase 7 submission form with the instructor).
-  The team decided (2026-12-02) not to contact the EspoCRM maintainers before submission, and the report
+- Nothing is open. The team decided (2026-12-02) not to contact the EspoCRM maintainers before submission, and the report
   has no disclosure section.

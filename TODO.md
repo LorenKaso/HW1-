@@ -47,9 +47,6 @@ template item to its section. The items below are done except where marked open.
       WebSocket is enabled) and should be reported privately to the EspoCRM maintainers before anything is
       published, along with L7/L10 (HTML injection) and the weak L8 sanitizer. Record in the report whether
       this was done. Keep the repository private until then.
-- [ ] **Phase 7 / instructor (§9):** 3 confirmed (L1, L7, L10), so the "at least two confirmed" threshold is
-      met and Phase 7 proceeds (fixes for L1/L7/L10). The earlier plan to move Phase 7 points to Phase 6 no
-      longer applies; confirm with the instructor how Phase 7 should be submitted.
 
 ## 3. Open inconsistencies (left unchanged on purpose)
 - [x] **Report §2.3 note (do NOT edit Phase 1; a prior Phase 1 edit was reverted in `39fe373`).** Phase 1
