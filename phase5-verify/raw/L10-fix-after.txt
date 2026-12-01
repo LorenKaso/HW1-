@@ -1,0 +1,2 @@
+L10 after-fix lab result (2026-12-01, MailHog).
+The delivered HTML part encoded the markup entered in a free-text field. The plain-text part preserved the field content, and a normal multiline value retained its line breaks.

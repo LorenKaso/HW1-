@@ -1,0 +1,20 @@
+L1 after-fix lab result (2026-12-01, EspoCRM 9.0.0 container, PHP 8.3.16).
+Symfony Process received the special-character input as one literal argument, with no command side effects.
+
+===== BENIGN topic (regression) =====
+topicId : recordUpdate.Account.5a1b2c3d
+argv    :
+  [0] 'command.php'
+  [1] 'AclCheck'
+  [2] '--userId=507f1f77bcf86cd799439011'
+  [3] '--scope=Account'
+  [4] '--id=5a1b2c3d'
+  [5] '--action=read'
+process stdout:
+AclCheck
+--userId=507f1f77bcf86cd799439011
+--scope=Account
+--id=5a1b2c3d
+--action=read
+
+(scope/id/action passed as clean discrete arguments)

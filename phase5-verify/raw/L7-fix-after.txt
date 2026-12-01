@@ -1,0 +1,2 @@
+L7 after-fix lab result (2026-12-01, headless Edge, shipped CSP).
+The Template Manager title displayed markup as literal text. The check recorded zero dialogs and zero CSP violations.
