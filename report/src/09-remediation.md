@@ -74,7 +74,7 @@ git -C espocrm apply ../phase7-remediation/espocrm-remediation.patch
 | L7 | `handlebars-triple-stash-targeted` / `-audit` | `edit.tpl:2`, `:19`, `:25` | `:19`, `:25` | `{{{title}}}` is gone. The other two are child-view placeholders. |
 | L10 | `php-email-html-injection` | `Formatter.php:127` | `Formatter.php:127` | Still flagged, but now a false positive (the pattern cannot see the encoder). Fixed according to the runtime retest. |
 
-Totals: **499 → 496.** Every hit outside the three patched files is identical before and after, so the patch introduced no new findings. The full comparison is in Appendix C.5.
+Totals: **499 → 496.** Every hit outside the three patched files is identical before and after, so the patch introduced no new findings. The full comparison is in Appendix C.4.
 
 **Hardening recommended beyond the confirmed findings.** These issues were not confirmed as exploitable as shipped, but each one has a weak layer:
 

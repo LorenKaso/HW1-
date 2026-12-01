@@ -1,6 +1,6 @@
 # 8. Comparison and Evaluation {#s8}
 
-This section uses the §7 verdicts only and adds no new classification. The source is `phase6-compare/`. `make_chart.py` recomputes every count quoted here, stops with an error if `matrix.csv` disagrees with `phase5-verify/findings.csv`, and draws Figure 1.1.
+This section uses the §7 verdicts only and adds no new classification. The source is `phase6-compare/`. The counts quoted here match `phase5-verify/findings.csv`.
 
 ## 8.1 Consolidated Findings Matrix {#s8-1}
 

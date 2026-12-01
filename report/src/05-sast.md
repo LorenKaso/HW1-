@@ -8,8 +8,8 @@
 |---|---|
 | SAST tool | **Semgrep Community Edition 1.186.0** (open source, LGPL-2.1) |
 | Why this tool | EspoCRM is PHP plus JavaScript. Bandit covers only Python. CodeQL does not support PHP. SonarQube Community has no taint analysis for this stack. Semgrep CE covers both languages and supports custom rules written in YAML. |
-| How it was run | Docker image `semgrep/semgrep`, pinned by digest `sha256:6e1b0434…c8f1`, started by `phase3-sast/run_semgrep_custom.sh` (Appendix C.1). The script first checks that the checkout is at `edc39c2`. |
-| Rules | **7 custom rules**, written for EspoCRM's own sources and sinks (`phase3-sast/custom-rules/`, Appendix C.2) |
+| How it was run | Docker image `semgrep/semgrep`, pinned by digest `sha256:6e1b0434…c8f1` on the checkout at `edc39c2`. |
+| Rules | **7 custom rules**, written for EspoCRM's own sources and sinks (`phase3-sast/custom-rules/`, Appendix C.1) |
 | Flags | `--config phase3-sast/custom-rules --metrics=off --exclude tests --exclude client/lib`, with JSON, SARIF and text output |
 | Target | `espocrm/` at commit `edc39c2` (tag 9.0.0). The working tree was checked to be clean before the run. |
 | Taint sources | EspoCRM's own `Request` getters (`getQueryParam`, `getParsedBody`, `getRouteParam`, `getHeader`). EspoCRM does not read PHP superglobals in this code, so they are not the source. |
@@ -32,7 +32,7 @@
 
 **Scan summary.** Semgrep found 8,238 files tracked by git and scanned 4,143 of them; about 100% of the lines parsed. The scan produced **499 findings: 16 ERROR, 67 WARNING and 416 INFO**. The console output, verbatim:
 
-@@pre phase3-sast/raw-custom/semgrep-console.txt
+@@pre phase3-sast/raw-custom/semgrep-console.txt | lines=2-36
 
 **Hits per rule** (from `phase7-remediation/sast-retest/retest-summary.txt`, whose "before" run reproduces the Phase 3 scan exactly):
 
@@ -47,7 +47,7 @@
 | `espo-request-to-shell` (taint) | **0** | The only data-flow rule found nothing (see §5.4). |
 | **Total** | **499** | 7 findings (S1–S7) at 11 locations |
 
-**All 16 ERROR-level hits**, the complete high-severity output. Every hit of every rule is listed in Appendix C.4.
+**All 16 ERROR-level hits**, the complete high-severity output. Every hit of every rule is listed in Appendix C.3.
 
 @@semgrep-errors
 
