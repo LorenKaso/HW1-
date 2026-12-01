@@ -46,8 +46,10 @@ The assignment requires **one PDF report** in the §11 template structure. It do
 - [ ] Phase 1 says a GreenMail container was added; it was not used (deployment = `phase4-dast/compose.yaml`).
       Phase 1 also references `docker/docker-compose.yml`. Suggest explaining this in report §2.3 rather than editing Phase 1
       (the earlier Phase 1 edit was reverted in `39fe373`).
-- [ ] Phase 1 F9 says the `authToken` sink (`Pusher.php:414`) is reachable before authentication; Phase 5 L1 says both
-      inputs need an authenticated client. Pick one wording.
+- [x] Phase 1 F9 vs Phase 5 L1 authentication wording reconciled (2026-12-01): Phase 1 F9 was the precise
+      version, so Phase 5 L1 (B. Source) was fixed to match it — Sink 2 (`authToken`, `:414`) is reachable
+      **before** authentication but safe (allow-list); Sink 1 (topicId, `:123`, the confirmed breakout) needs an
+      authenticated client (connection bound to a user via `getUserIdByConnection`, `:110`). Phase 1 unchanged.
 - [x] Phase 5 L1 now notes the `isTopicAllowed()` check in `onSubscribe` (`Pusher.php:103`, `:279-284`):
       it checks only the first dot-separated segment, so it is not a control against the L1 payload (added in the
       L1 classification on 2026-12-01).
